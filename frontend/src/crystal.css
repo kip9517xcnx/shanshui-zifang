@@ -1,0 +1,153 @@
+@import './style.css';
+
+/* The management surfaces and the native browser chrome share neutral inks.
+   The artwork stays on the shell; data, forms and terminal output have solid grounds. */
+:root, :root[data-theme='dark'] {
+  --bg-window: light-dark(#e3e3e3, #000);
+  --bg-content: light-dark(#fdfdfc, #000);
+  --bg-card: light-dark(#f5f5f4, #101010);
+  --bg-seg: light-dark(#e9e9e8, #1c1c1c);
+  --bg-hover: light-dark(#eaeaea, #1b1b1b);
+  --bg-pressed: light-dark(#d8d8d8, #333);
+  --border: light-dark(#cbcbca, #383838);
+  --border-subtle: light-dark(#e2e2e1, #252525);
+  --border-strong: light-dark(#949493, #626262);
+  --text: light-dark(#242424, #f1f1f1);
+  --text-sub: light-dark(#474747, #c6c6c6);
+  --text-muted: light-dark(#616161, #a5a5a5);
+  --accent: light-dark(#353535, #d9d9d9);
+  --accent-on: light-dark(#fff, #141414);
+  --accent-text: light-dark(#353535, #dedede);
+  --accent-hover: light-dark(#464646, #eee);
+  --accent-pressed: light-dark(#252525, #c1c1c1);
+  --accent-bg: light-dark(#e5e5e5, #2c2c2c);
+  --blue: var(--accent-text);
+  --success: light-dark(#34664b, #a4c5ac);
+  --warning: light-dark(#805510, #e2bb7b);
+  --danger: light-dark(#a03531, #f0a59f);
+  --silver-edge: light-dark(#ffffffdf, #ffffff31);
+  --polished-rim: linear-gradient(130deg, light-dark(#fff, #505050), light-dark(#c1c1c1, #222) 31%, light-dark(#f3f3f3, #404040) 61%, light-dark(#b9b9b9, #161616));
+  --chrome-face: linear-gradient(170deg, light-dark(#fff, #222), light-dark(#f4f4f3, #171717) 56%, light-dark(#e9e9e8, #111));
+  --selected-face: linear-gradient(175deg, light-dark(#e5e5e5, #4c4c4c), light-dark(#dcdcdc, #414141));
+  --crystal-image: url('./assets/crystal-mist.webp');
+  --window-shadow: 0 8px 20px -15px #0009, 0 1px 3px #0003;
+}
+
+.app { position: relative; isolation: isolate; }
+.app::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--crystal-image) left bottom / cover no-repeat;
+  opacity: .8;
+}
+[data-theme='dark'] .app::before { filter: invert(1); opacity: .30; }
+
+.titlebar {
+  height: 40px; flex-basis: 40px;
+  background: linear-gradient(180deg, light-dark(#ffffff88, #181818ab), light-dark(#ffffff29, #07070798));
+  border-color: light-dark(#ffffff91, #292929);
+}
+.titlebar-brand { gap: 9px; padding-left: 17px; }
+.titlebar-name { color: var(--text); font-size: 14px; font-weight: 650; }
+.titlebar-sub { color: var(--text-muted); }
+.titlebar-controls, .titlebar-btn { height: 100%; }
+
+.sidebar {
+  flex-basis: clamp(166px, 14vw, 192px); padding: 19px 12px;
+  background: transparent; border-right: 0;
+}
+.nav-group { gap: 5px; }
+.nav-group + .nav-group { margin-top: 17px; padding-top: 14px; border-color: light-dark(#45454527, #ffffff24); }
+.nav-group-label { padding: 0 12px 5px; color: var(--text-sub); font-size: 11px; }
+.nav-item { gap: 11px; height: 37px; padding: 0 11px; border-radius: 6px; font-size: 13px; }
+.nav-item:hover { background: light-dark(#ffffff80, #ffffff12); }
+.nav-item.active {
+  color: var(--text); background: var(--chrome-face); border-color: light-dark(#a9a9a9, #525252);
+  box-shadow: inset 0 1px var(--silver-edge), 0 1px 3px #0002;
+}
+.nav-item.active .nav-icon { stroke-width: 1.9; }
+
+.main {
+  margin: 9px 11px 7px 0; padding: 3px; border: 1px solid var(--silver-edge);
+  border-radius: 12px; background: var(--polished-rim); box-shadow: var(--window-shadow);
+}
+.desktop-workspace {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg-content);
+}
+.desktop-toolbar {
+  min-height: 54px; gap: 5px; padding: 8px 12px; background: var(--chrome-face);
+  box-shadow: inset 0 1px var(--silver-edge);
+}
+.workspace-title {
+  flex: none; min-inline-size: 3em; margin: 0 9px 0 1px; color: var(--text);
+  font-size: 16px; line-height: 24px; font-weight: 650;
+}
+.desktop-toolbar .btn { border-radius: 5px; font-size: 12px; }
+.desktop-toolbar > .btn-primary { min-inline-size: 8.25em; justify-content: flex-start; }
+.desktop-toolbar .btn-secondary:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--chrome-face); border-color: var(--border-strong); box-shadow: inset 0 1px var(--silver-edge);
+}
+.desktop-toolbar .btn-primary, .btn-primary { box-shadow: inset 0 1px #ffffff30, 0 1px 2px #0002; }
+.desktop-toolbar-divider { margin-inline: 4px; }
+.desktop-search { height: 30px; border-color: var(--border); border-radius: 5px; }
+.desktop-workspace-body.has-details { grid-template-columns: minmax(0, 1fr) clamp(250px, 25%, 310px); }
+.desktop-table { font-size: 13px; }
+.desktop-table thead { background: var(--bg-card); }
+.desktop-table th { height: 33px; font-size: 11px; letter-spacing: .02em; }
+.desktop-table td { height: 39px; }
+.desktop-table tbody tr[data-selected='true'] {
+  color: var(--text); background: var(--selected-face);
+}
+.desktop-table tbody tr[data-selected='true'] td { border-bottom-color: light-dark(#c9c9c9, #575757); }
+.desktop-table tbody tr[data-selected='true'] td:first-child { box-shadow: inset 2px 0 light-dark(#858585, #ababab); }
+.desktop-table tbody tr[data-selected='true'] .desktop-state { color: var(--text-sub); }
+.desktop-table tbody tr[data-selected='true'] .desktop-state[data-state='connected']::before { background: var(--success); }
+.desktop-table tbody tr[data-selected='true'] .desktop-state:is([data-state='connecting'], [data-state='retrying'], [data-state='waiting'], [data-state='waiting-hostkey'])::before { background: var(--warning); }
+.desktop-table tbody tr[data-selected='true'] .desktop-state:is([data-state='failed'], .is-error)::before { background: var(--danger); }
+.desktop-row-button:focus-visible { outline-color: currentColor; }
+.desktop-detail-heading {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 16px 15px 13px;
+  background: linear-gradient(105deg, var(--bg-card) 45%, transparent), var(--chrome-face);
+  box-shadow: inset 0 1px var(--silver-edge);
+}
+.desktop-detail-heading::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--crystal-image) right 22% / 135% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 35%, #000); opacity: .43;
+}
+[data-theme='dark'] .desktop-detail-heading::before { filter: invert(1); opacity: .28; }
+.desktop-detail-heading h2 { font-size: 17px; }
+.desktop-detail-section { padding-inline: 15px; }
+.desktop-detail-section h3 { color: var(--text-sub); }
+.desktop-detail-footer { margin-inline: 15px; }
+.desktop-detail-footer .btn-danger {
+  color: var(--danger); background: transparent; border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
+}
+.desktop-detail-footer .btn-danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
+.desktop-site-open:not(:disabled) { cursor: pointer; }
+.desktop-site-open:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.desktop-route-index { border: 1px solid var(--border); border-radius: 4px; }
+.desktop-log-table td { height: 30px; }
+
+.modal {
+  background: var(--bg-card); border: 1px solid var(--silver-edge); border-radius: 11px;
+  box-shadow: 0 0 0 1px var(--border-strong), inset 0 1px var(--silver-edge), 0 18px 46px -17px #0008;
+}
+.wizard-header, .site-modal-header { background: var(--chrome-face); }
+.wizard-body, .site-modal-body { background: var(--bg-content); }
+.route-canvas-palette, .route-canvas-track { background: var(--bg-card); }
+.route-canvas-palette-node, .route-canvas-node { background: var(--chrome-face); border-radius: 6px; }
+.route-canvas-arrow { animation: none; }
+.statusbar { height: 26px; flex-basis: 26px; background: transparent; border-color: light-dark(#3332, #ffffff16); }
+.statusbar-right { min-width: 0; max-width: 64%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-success { border-left-color: #a2baa8; }
+.toast-success .toast-icon { color: #c1d6c5; }
+.toast-info .toast-icon { color: #ddd; }
+
+@media (max-width: 1180px) {
+  .sidebar { flex-basis: 158px; padding-inline: 10px; }
+  .main { margin: 7px 8px 5px 0; }
+  .desktop-workspace-body.has-details { grid-template-columns: minmax(0, 1fr) 246px; }
+  .desktop-toolbar { gap: 3px; padding-inline: 8px; }
+  .workspace-title { margin-right: 5px; }
+}

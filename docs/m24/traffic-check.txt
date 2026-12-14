@@ -1,0 +1,10 @@
+=== RUN   TestForwarderTrafficCounters
+--- PASS: TestForwarderTrafficCounters (0.03s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/forward	0.757s
+=== RUN   TestManagerChainDiagnosticsIdentifiesFailedHop
+--- PASS: TestManagerChainDiagnosticsIdentifiesFailedHop (0.00s)
+=== RUN   TestManagerRealTunnelLifecycle
+--- PASS: TestManagerRealTunnelLifecycle (0.04s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	1.685s

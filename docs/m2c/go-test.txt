@@ -1,0 +1,8 @@
+=== RUN   TestSafeProfileName
+--- PASS: TestSafeProfileName (0.00s)
+=== RUN   TestNavigationPolicyLocalOrigin
+--- PASS: TestNavigationPolicyLocalOrigin (0.00s)
+=== RUN   TestBlockPageEscapesTarget
+--- PASS: TestBlockPageEscapesTarget (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/browserhost	0.993s

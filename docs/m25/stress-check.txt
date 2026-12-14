@@ -1,0 +1,11 @@
+=== RUN   TestStressEightWindowsTwentyCycles
+    stress_test.go:24: isolated WebView2 test output:
+        === RUN   TestStressEightWindowsTwentyCycles
+            stress_test.go:59: 8 windows: webview2 processes=13 workingSet=735.7 MiB
+            stress_test.go:80: after 20 cycles: webview2 processes=5 workingSet=240.2 MiB
+        --- PASS: TestStressEightWindowsTwentyCycles (91.31s)
+        PASS
+        [1124/085651.864:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1411
+--- PASS: TestStressEightWindowsTwentyCycles (92.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/browserhost	93.844s

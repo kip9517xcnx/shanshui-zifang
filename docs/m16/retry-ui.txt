@@ -1,0 +1,5 @@
+Tunnel target 127.0.0.1:1 starts retrying.
+Pill snapshots: 重连中 · 第 2 次 · 3s 后重试 -> 重连中 · 第 2 次 · 1s 后重试 (real countdown, not fixed 3).
+Clicked 停止重连 while retrying.
+Final state: 未连接; row class tunnel-row-status status-stopped.
+Log: status=retrying then status=stopped; no further retries.

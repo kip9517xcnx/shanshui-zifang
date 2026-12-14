@@ -1,0 +1,4 @@
+Tunnel saved but never started, app quit.
+Restart with same data: local forward port 19104 produced no SSH banner.
+Log contains no auto-connect started for the tunnel.
+Result: {"ok":true,"forwardedBanner":"","autoConnectLog":false}

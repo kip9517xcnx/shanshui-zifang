@@ -1,0 +1,3 @@
+TestWriterRotates PASS
+app.log max 5MiB; one .1 backup
+browserhost/UI startup lines persisted under data/logs/app.log

@@ -1,0 +1,4 @@
+=== RUN   TestKeepAliveRequests
+--- PASS: TestKeepAliveRequests (0.05s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/sshclient	0.931s

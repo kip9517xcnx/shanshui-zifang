@@ -1,0 +1,10 @@
+Wails test mode + CDP backend event:
+open-browser "auto-recovery" -> browserhost child pid=52732
+killed child pid=52732 at 19:24:34
+log: browserhost auto-restart scheduled in 1s (attempt 1/3)
+log: browserhost auto-restarting (attempt 1/3)
+log: browserhost started pid=18328
+log: browserhost recovered and reopened "auto-recovery"
+auto_restarted=True (no second user/UI open action)
+
+Backoff schedule: 1s, 2s, 4s; max 3 consecutive attempts.

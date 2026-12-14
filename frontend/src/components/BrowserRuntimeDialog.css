@@ -1,0 +1,54 @@
+.browser-runtime-notice {
+  margin: 0;
+  color: var(--text-sub);
+}
+.browser-runtime-download {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.browser-runtime-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.browser-runtime-percent { font-variant-numeric: tabular-nums; }
+.browser-runtime-progress {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg-pressed);
+}
+.browser-runtime-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 160ms linear;
+}
+.browser-runtime-progress.is-indeterminate > span {
+  width: 35%;
+  animation: browserRuntimeProgress 1.25s ease-in-out infinite;
+}
+.browser-runtime-error {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow-y: auto;
+}
+@keyframes browserRuntimeProgress {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(390%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browser-runtime-progress > span { transition: none; }
+  .browser-runtime-progress.is-indeterminate > span { animation: none; width: 100%; opacity: 0.5; }
+}
+.browser-runtime-versions { margin: 0 0 12px; }
+.browser-runtime-versions > div { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0; }
+.browser-runtime-versions dt { color: var(--text-sub); }
+.browser-runtime-versions dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

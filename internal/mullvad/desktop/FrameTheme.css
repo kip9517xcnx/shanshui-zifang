@@ -1,0 +1,76 @@
+/* The tab strip and navigation bar live in separate Gecko shadow roots. */
+:host {
+  color-scheme: light;
+  --frame: #e7e7e6;
+  --toolbar: #fdfdfc;
+  --toolbar-bottom: #e9e9e8;
+  --field: #fff;
+  --surface: #fff;
+  --base: #f1f1f0;
+  --ink: #1b1b1b;
+  --muted: #5b5b5b;
+  --line: #cbcbca;
+  --rule: #e5e5e3;
+  --rim: #ffffffed;
+  --inset: #f4f4f3;
+  --hover: #e8e8e8;
+  --pressed: #dcdcdc;
+  --tab-hover: #f2f2f1;
+  --accent: #353535;
+  --on-accent: #fff;
+  --error: #a03531;
+  --face: linear-gradient(160deg, #fff, #ededec);
+  --shadow: 0 3px 12px -8px #0006, inset 0 1px var(--rim);
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--ink);
+  font: 13px 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+}
+
+:host([data-dark]) {
+  color-scheme: dark;
+  --frame: #000;
+  --toolbar: #1a1a1a;
+  --toolbar-bottom: #0f0f0f;
+  --field: #0c0c0c;
+  --surface: #111;
+  --base: #000;
+  --ink: #f5f5f5;
+  --muted: #cdcdcd;
+  --line: #3e3e3e;
+  --rule: #292929;
+  --rim: #ffffff32;
+  --inset: #202020;
+  --hover: #272727;
+  --pressed: #353535;
+  --tab-hover: #131313;
+  --accent: #d9d9d9;
+  --on-accent: #161616;
+  --error: #f0a59f;
+  --face: linear-gradient(160deg, #232323, #151515);
+}
+
+@media (forced-colors: active) {
+  :host, :host([data-dark]) {
+    --frame: Canvas;
+    --toolbar: Canvas;
+    --toolbar-bottom: Canvas;
+    --field: Field;
+    --surface: Canvas;
+    --base: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --line: ButtonBorder;
+    --rule: ButtonBorder;
+    --rim: transparent;
+    --inset: Canvas;
+    --hover: ButtonFace;
+    --pressed: ButtonFace;
+    --tab-hover: ButtonFace;
+    --accent: Highlight;
+    --on-accent: HighlightText;
+    --error: MarkText;
+    --face: Canvas;
+    --shadow: none;
+  }
+}

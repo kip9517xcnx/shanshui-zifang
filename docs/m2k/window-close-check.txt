@@ -1,0 +1,8 @@
+Wails test mode + CDP backend events:
+opened site-a, site-b -> browserhost pid=51312
+sent WM_CLOSE to both browserhost windows; closed=2; child stayed alive
+log: browser site window closed: site-b
+log: browser site window closed: site-a
+killed browserhost pid=51312
+log: browserhost exited: exit status 0xffffffff
+no auto-restart scheduled because both sites were removed from recovery list

@@ -1,0 +1,4 @@
+PORTABLE_OK=True
+created: data/, data/webview2/, data/webview2-browser/, data/logs/
+second run after replacing shanshui.exe (same build, retained data/)
+preserved=True (data/upgrade-marker.txt)

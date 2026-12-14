@@ -1,0 +1,29 @@
+.routes-workspace .desktop-search { width: clamp(190px, 23vw, 280px); }
+.routes-workspace .desktop-search input { font-size: 12px; }
+.routes-workspace .route-column-name { width: 30%; }
+.routes-workspace .route-column-hops { width: 54px; }
+.routes-workspace .route-column-status { width: 110px; }
+.routes-workspace .route-path-text { font-size: 12px; color: var(--text-sub); }
+.routes-workspace .desktop-detail-footer { align-items: center; }
+.routes-workspace .desktop-reference-list li { display: flex; gap: 10px; font-size: 12px; }
+.routes-workspace .desktop-reference-list li span { min-width: 5em; flex: none; color: var(--text-muted); font-size: 11px; }
+.route-path { margin: 0; padding: 0; list-style: none; }
+.route-path li { display: flex; gap: 9px; position: relative; }
+.route-path li:not(:last-child) { padding-bottom: 16px; }
+.route-path li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 21px auto 3px 9px;
+  width: 1px;
+  background: var(--border);
+}
+.route-path .desktop-route-index { flex-basis: 19px; height: 19px; font-size: 11px; }
+.route-path .desktop-route-egress { line-height: 19px; font-size: 11px; }
+.route-path li > div { flex: 1; overflow-wrap: anywhere; line-height: 18px; font-size: 12px; }
+.route-path strong { font-weight: 600; }
+.route-path small { display: block; font-size: 11px; color: var(--text-muted); }
+.route-exit-warning { margin: 0 0 8px; color: var(--warning); font-size: 12px; }
+.route-exit-warning + .chain-test-result .test-summary { display: none; }
+.route-test .chain-step { min-width: 0; overflow-wrap: anywhere; }
+.route-test .chain-step-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.route-test .chain-step-meta { flex: none; }

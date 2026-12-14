@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=山水
+Comment=SSH
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/shanshui.exe %u
+Terminal=false
+Type=Application
+Icon=shanshui.exe
+Categories=Utility;
+StartupWMClass=shanshui.exe
+
+ 

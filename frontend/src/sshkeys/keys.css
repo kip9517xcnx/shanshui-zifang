@@ -1,0 +1,21 @@
+.key-actions,.key-name,.key-field-action {display:flex;align-items:center;gap:8px;min-width:0}
+.key-actions {margin-bottom:12px;flex-wrap:wrap}
+.key-scan,.key-empty,.key-format-note,.key-details dt {color:var(--text-muted);font-size:12px}
+.key-scan {margin-left:auto}
+.key-panes {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);height:clamp(230px,43vh,375px);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.key-list,.key-details {min-width:0;overflow:auto}
+.key-list {background:var(--bg-content)}
+.key-list table {width:100%;table-layout:fixed}
+.key-list th:first-child {width:42%}
+.key-list th:nth-child(2) {width:23%}
+.key-list td {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key-list td button {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key-details {border-left:1px solid var(--border);padding:12px 14px;background:var(--bg-card)}
+.key-name {justify-content:space-between;font-size:13px}
+.key-name strong {overflow-wrap:anywhere}
+.key-details dl {margin:14px 0;display:grid;gap:4px}
+.key-details dd {margin:0 0 8px;overflow-wrap:anywhere;font:12px/1.5 var(--font-mono,Consolas,monospace);user-select:text}
+.key-public {width:100%;height:80px;resize:vertical;margin-top:7px;padding:6px 8px;font:12px/1.4 var(--font-mono,Consolas,monospace);overflow-wrap:anywhere;user-select:text;color:var(--text);border:1px solid var(--border);border-radius:4px;background:var(--bg-content)}
+.key-empty {padding:12px;text-align:center}
+.key-field-action input {min-width:0;flex:1}
+.key-field-action button {flex:none}

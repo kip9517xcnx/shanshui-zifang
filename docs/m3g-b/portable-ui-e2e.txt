@@ -1,0 +1,2 @@
+{"ok":true,"recoveryShown":true,"startupLocked":true,"startupUnlocked":true,"disabled":true,"dataDir":"<user>\\AppData\\Local\\Temp\\shanshui-portable-ui-aMKUgB"}
+kept data dir: <user>\AppData\Local\Temp\shanshui-portable-ui-aMKUgB

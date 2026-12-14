@@ -1,0 +1,8 @@
+App-level restore after two tunnels/sites:
+2026/11/24 13:30:19 browser session recovery restored 2/2 tabs
+2026/11/24 13:30:20 browserhost started host="__local__" pid=44816 proxy="" failClosed=false dir=...\hosts\tunnel-f860301ec71e5277
+2026/11/24 13:30:21 tunnel proxy started: tunnel-rvbamer addr=127.0.0.1:61543
+2026/11/24 13:30:21 browserhost started host="tunnel-rvbamer" pid=15484 proxy="127.0.0.1:61543" failClosed=false dir=...\hosts\tunnel-2fc1ad75e47153fd
+
+TestSharedHostBlocksExternalNavigation PASS (real WebView2; no prompt, block page shown)
+TestHostKeyForTunnel PASS

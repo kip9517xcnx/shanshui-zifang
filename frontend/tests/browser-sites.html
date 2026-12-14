@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>浏览器站点列表回归</title>
+<div id="root"></div>
+<pre id="result">正在测试…</pre>
+<script type="module">
+  const result = document.getElementById('result')
+  try {
+    const { run } = await import('./browser-sites.jsx')
+    result.textContent = (await run()).map(name => 'PASS ' + name).join('\n')
+    result.dataset.passed = 'true'
+  } catch (error) {
+    result.textContent = error.stack || String(error)
+    result.dataset.passed = 'false'
+    throw error
+  }
+</script>
+</html>

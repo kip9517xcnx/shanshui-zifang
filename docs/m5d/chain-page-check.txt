@@ -1,0 +1,5 @@
+ChainsPage now derives from real tunnels:
+chains = tunnels.filter(t=>t.chain.length>0).map(...)
+no initialChains mock data
+read-only subtitle: 链路在新建/编辑隧道时配置
+empty state when no entry chains

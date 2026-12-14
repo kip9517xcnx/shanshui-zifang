@@ -1,0 +1,4 @@
+List statuses now use .tunnel-row-status + status-{state} chip classes.
+Detail status uses .status-pill with border/weight/height refinement.
+Stopped label changed from 已停止 to 未连接.
+No literal "tga" text found in frontend; interpreted as status tag styling.

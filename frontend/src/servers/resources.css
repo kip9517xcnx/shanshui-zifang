@@ -1,0 +1,4 @@
+.server-list .server-column-state { width: 25%; }
+.server-list .resource-value { width: 9%; text-align: right; padding-inline: 3px 7px; font-variant-numeric: tabular-nums; }
+.server-list .resource-value:last-child { width: 12%; padding-right: 10px; }
+.server-list .desktop-state { font-variant-numeric: tabular-nums; }

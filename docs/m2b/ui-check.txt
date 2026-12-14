@@ -1,0 +1,5 @@
+Wails test mode + CDP:
+1. Created tunnel "M2B 隧道" via wizard.
+2. Created site "M2B 内部系统" bound to that tunnel, URL http://127.0.0.1:18080.
+3. Restarted app with same data dir: site restored from encrypted profiles.dpapi.
+4. Opened site while tunnel stopped: toast "绑定的隧道未连接，请先启动隧道"; browserhost was not started.

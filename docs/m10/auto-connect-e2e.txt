@@ -1,0 +1,2 @@
+{"ok":true,"beforeQuitConnected":true,"restoredBanner":"SSH-2.0-OpenSSH_9.6p","autoConnectLog":true,"dataDir":"<user>\\AppData\\Local\\Temp\\shanshui-autoconnect-WeRfdD"}
+kept data dir: <user>\AppData\Local\Temp\shanshui-autoconnect-WeRfdD

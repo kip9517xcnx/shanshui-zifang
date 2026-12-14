@@ -1,0 +1,5 @@
+Wails test mode + CDP:
+open-browser status-test -> browserhost started pid=54864
+Settings page:
+浏览器宿主: 运行中 · PID 54864 · 已阻断 0 个外部请求
+刷新 button -> browser:status-request -> browser:status

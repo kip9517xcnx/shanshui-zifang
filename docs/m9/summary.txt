@@ -1,0 +1,5 @@
+App: shanshui v0.6.1 test mode, password auth to temp SSH server.
+Tunnel identity: identity-ssh; two sites: 身份设置页 (/set?name=A), 身份探测页 (/probe).
+browserhost created exactly one tunnel profile: WV2Profile_tunnel-e5e43f2f5245a147.
+Remote log: SET A; later PROBE shanshui_identity=A.
+Conclusion: same tunnel multiple sites share WebView2 cookie jar end-to-end.

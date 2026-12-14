@@ -1,0 +1,1 @@
+{"newWindow":{"delta":1,"lastReason":"新窗口已阻断"},"download":{"delta":1,"lastReason":"下载已阻断"},"permission":{"delta":1,"lastReason":"权限请求已拒绝: 定位"},"dialog":{"delta":1,"lastReason":"脚本弹窗已阻断: alert"}}

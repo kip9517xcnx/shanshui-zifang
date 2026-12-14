@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "baseUrl": "http://127.0.0.1:54565",
+  "profileA": "shanshui-tunnel-a",
+  "profileB": "shanshui-tunnel-b",
+  "uaA": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+  "uaB": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+  "checks": [
+    {
+      "name": "profile A sets its own cookie",
+      "ok": true,
+      "details": "shanshui_profile=A"
+    },
+    {
+      "name": "profile B does not see profile A cookie",
+      "ok": true,
+      "details": ""
+    },
+    {
+      "name": "same tunnel shares cookie",
+      "ok": true,
+      "details": "shanshui_profile=A"
+    },
+    {
+      "name": "same tunnel does not see other tunnel cookie",
+      "ok": true,
+      "details": "shanshui_profile=A"
+    },
+    {
+      "name": "profile A user agent has no wails marker",
+      "ok": true,
+      "details": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0"
+    },
+    {
+      "name": "profile B user agent has no wails marker",
+      "ok": true,
+      "details": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0"
+    },
+    {
+      "name": "profile A has no Wails runtime object",
+      "ok": true,
+      "details": "undefined,undefined,object"
+    },
+    {
+      "name": "profile B has no Wails runtime object",
+      "ok": true,
+      "details": "undefined,undefined,object"
+    },
+    {
+      "name": "profile B sets its own cookie",
+      "ok": true,
+      "details": "shanshui_profile=B"
+    },
+    {
+      "name": "profile A still sees only its cookie",
+      "ok": true,
+      "details": "shanshui_profile=A"
+    },
+    {
+      "name": "three controllers/windows created",
+      "ok": true,
+      "details": "pages=3"
+    }
+  ],
+  "duration": "12.864s",
+  "notes": [
+    "windows are off-screen, WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE; no tray, no taskbar entry"
+  ]
+}

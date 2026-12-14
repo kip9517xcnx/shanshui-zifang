@@ -1,0 +1,6 @@
+Wails test mode + CDP:
+initial Vault page: 密码库已锁定
+click 解锁密码库 -> 站点凭据
+click 锁定 -> 密码库已锁定
+backend events: vault:status / vault:lock / vault:list-request gate
+idle timeout configured: 10m (not waited in test)

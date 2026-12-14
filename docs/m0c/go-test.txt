@@ -1,0 +1,4 @@
+=== RUN   TestTunnelBrowserhostIntegration
+--- PASS: TestTunnelBrowserhostIntegration (6.14s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnel	8.026s

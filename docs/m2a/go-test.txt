@@ -1,0 +1,4 @@
+=== RUN   TestSafeProfileName
+--- PASS: TestSafeProfileName (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/browserhost	1.067s

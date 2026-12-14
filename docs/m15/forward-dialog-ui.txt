@@ -1,0 +1,4 @@
+Added forward via dialog: 18081 / web2.internal:8081; shown in table.
+Duplicate local port 18080 rejected in dialog: 已被其他转发占用.
+Edited existing 18080 row remoteHost to edited.internal; shown after save.
+Backend UpdateForwards rejects duplicate local ports.

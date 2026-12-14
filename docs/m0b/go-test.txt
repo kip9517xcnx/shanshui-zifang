@@ -1,0 +1,18 @@
+=== RUN   TestPasswordAuthAndLocalForward
+--- PASS: TestPasswordAuthAndLocalForward (0.02s)
+=== RUN   TestPrivateKeyAuthAndLocalForward
+--- PASS: TestPrivateKeyAuthAndLocalForward (0.01s)
+=== RUN   TestAuthFailureStopsWithoutRetry
+--- PASS: TestAuthFailureStopsWithoutRetry (0.01s)
+=== RUN   TestSocks5EntryChainAndForward
+--- PASS: TestSocks5EntryChainAndForward (0.01s)
+=== RUN   TestSocks5FailureIsFailClosed
+--- PASS: TestSocks5FailureIsFailClosed (0.25s)
+=== RUN   TestExistingTunnelAsEntryHop
+--- PASS: TestExistingTunnelAsEntryHop (0.02s)
+=== RUN   TestNetworkFailureRetriesWithBackoff
+--- PASS: TestNetworkFailureRetriesWithBackoff (0.35s)
+=== RUN   TestHostKeyMismatchStopsWithoutRetry
+--- PASS: TestHostKeyMismatchStopsWithoutRetry (0.01s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnel	2.609s

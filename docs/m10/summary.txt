@@ -1,0 +1,4 @@
+App v0.6.1, real temp SSH server, password auth.
+First run: save tunnel + forward to remote 127.0.0.1:22, confirm host key, SSH banner received on local port.
+Graceful ui:quit while connected; shutdown snapshot writes AutoConnectOnNextStart=true.
+Second run same data dir: auto-connect reconnects; SSH banner received; logs auto-connect started: auto-ssh.

@@ -1,0 +1,16 @@
+=== RUN   TestProtectUnprotectRoundTrip
+--- PASS: TestProtectUnprotectRoundTrip (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/securestore	0.755s
+=== RUN   TestStoreRoundTripEncrypted
+--- PASS: TestStoreRoundTripEncrypted (0.14s)
+=== RUN   TestStoreRejectsCorruptFile
+--- PASS: TestStoreRejectsCorruptFile (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/profile	1.086s
+=== RUN   TestManagerPersistsProfileAndKnownHost
+--- PASS: TestManagerPersistsProfileAndKnownHost (0.12s)
+=== RUN   TestManagerRealTunnelLifecycle
+--- PASS: TestManagerRealTunnelLifecycle (0.01s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	1.942s

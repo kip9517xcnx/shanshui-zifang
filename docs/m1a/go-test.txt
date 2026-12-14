@@ -1,0 +1,4 @@
+=== RUN   TestManagerRealTunnelLifecycle
+--- PASS: TestManagerRealTunnelLifecycle (0.01s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	1.838s

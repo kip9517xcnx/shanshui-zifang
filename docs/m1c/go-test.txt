@@ -1,0 +1,34 @@
+=== RUN   TestManagerPersistsProfileAndKnownHost
+--- PASS: TestManagerPersistsProfileAndKnownHost (0.13s)
+=== RUN   TestManagerRejectsFirstHostKeyUntilConfirmed
+--- PASS: TestManagerRejectsFirstHostKeyUntilConfirmed (0.07s)
+=== RUN   TestManagerExistingTunnelEntryChain
+--- PASS: TestManagerExistingTunnelEntryChain (0.02s)
+=== RUN   TestManagerRejectsEntryChainCycle
+--- PASS: TestManagerRejectsEntryChainCycle (0.00s)
+=== RUN   TestManagerSocks5EntryChain
+--- PASS: TestManagerSocks5EntryChain (0.01s)
+=== RUN   TestManagerRealTunnelLifecycle
+--- PASS: TestManagerRealTunnelLifecycle (0.01s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	2.267s
+=== RUN   TestPasswordAuthAndLocalForward
+--- PASS: TestPasswordAuthAndLocalForward (0.02s)
+=== RUN   TestPrivateKeyAuthAndLocalForward
+--- PASS: TestPrivateKeyAuthAndLocalForward (0.01s)
+=== RUN   TestAuthFailureStopsWithoutRetry
+--- PASS: TestAuthFailureStopsWithoutRetry (0.01s)
+=== RUN   TestSocks5EntryChainAndForward
+--- PASS: TestSocks5EntryChainAndForward (0.01s)
+=== RUN   TestSocks5FailureIsFailClosed
+--- PASS: TestSocks5FailureIsFailClosed (0.25s)
+=== RUN   TestExistingTunnelAsEntryHop
+--- PASS: TestExistingTunnelAsEntryHop (0.02s)
+=== RUN   TestNetworkFailureRetriesWithBackoff
+--- PASS: TestNetworkFailureRetriesWithBackoff (0.35s)
+=== RUN   TestHostKeyMismatchStopsWithoutRetry
+--- PASS: TestHostKeyMismatchStopsWithoutRetry (0.01s)
+=== RUN   TestTunnelBrowserhostIntegration
+--- PASS: TestTunnelBrowserhostIntegration (11.21s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/tunnel	13.786s

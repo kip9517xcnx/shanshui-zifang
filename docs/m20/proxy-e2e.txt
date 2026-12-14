@@ -1,0 +1,16 @@
+# 公开发行脱敏说明。本文件中的公网地址已一致映射为 RFC 5737 示例地址，保留跳数与来源关系。认证时间、账号、来源端口、进程号和公钥指纹使用明确占位符。
+Tunnel: 203.0.113.11:22 password auth.
+Proxy line: tunnel proxy started: proxy addr=127.0.0.1:61516
+curl -x http://127.0.0.1:61516 https://api.ipify.org => 203.0.113.11
+curl -x http://127.0.0.1:61516 http://example.com/ => 576 bytes
+Conclusion: proxy CONNECT and absolute-form HTTP route through the SSH tunnel, not local direct.
+
+M20-D app-level check (two tunnels, both offline, hidden test mode + CDP):
+tunnel proxy started: tunnel-88357cw addr=127.0.0.1:60649
+browserhost started tunnel="tunnel-88357cw" pid=18872 proxy="127.0.0.1:60649" failClosed=false dir=...\hosts\tunnel-8721369259dc0a2d
+tunnel proxy started: tunnel-kny4ea9 addr=127.0.0.1:60661
+browserhost started tunnel="tunnel-kny4ea9" pid=15460 proxy="127.0.0.1:60661" failClosed=false dir=...\hosts\tunnel-1d4db304ec2429bb
+curl -x http://127.0.0.1:60649 http://example.com/ => 502 (whitelisted, tunnel offline, no direct fallback)
+curl -x http://127.0.0.1:60649 http://blocked.example/ => 403 (not whitelisted)
+Restart: profiles 2 tunnels, 2 sites; tag A edit dialog still shows allowHosts=example.com.
+

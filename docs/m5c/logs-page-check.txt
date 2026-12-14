@@ -1,0 +1,7 @@
+Wails test mode + CDP:
+logs page shows real app.log lines
+HAS_START=true
+21:30:40 INFO app 山水 starting version=0.5.2 data=...
+21:30:40 INFO app WebView2 Runtime 157.0.4341.60; data root ...
+21:30:40 INFO app [WebView2] Environment created successfully
+no duplicate stdlib timestamp in text column

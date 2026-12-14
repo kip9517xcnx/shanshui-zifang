@@ -1,0 +1,8 @@
+Magic: SSPORT1\n + JSON envelope
+KDF: Argon2id (default time=3, memory=64MiB, threads=2)
+Payload: AES-256-GCM with random 32-byte DEK
+Password wrap: Argon2id-derived 32-byte KEK + AES-GCM (AAD binds KDF params/salt)
+Recovery wrap: independent 32-byte recovery key + AES-GCM
+Recovery key: uppercase Base32, grouped in 4 characters, 32 bytes entropy
+MetadataOf exposes version/KDF/params/recovery availability without unlocking
+Errors distinguish not-portable/invalid-password/invalid-recovery/corrupt/unsupported/weak-params

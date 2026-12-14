@@ -1,0 +1,4 @@
+go test ./internal/profile ./internal/browserhost -> PASS
+Site.AllowAutofill persisted in DPAPI store test
+backend ui:autofill gate: site.AllowAutofill must be true
+frontend: new site default allowAutofill=false; fill button disabled until enabled

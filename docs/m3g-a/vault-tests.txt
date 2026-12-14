@@ -1,0 +1,8 @@
+=== RUN   TestSealOpenAndRecovery
+--- PASS: TestSealOpenAndRecovery (0.02s)
+=== RUN   TestWrongPasswordAndTamper
+--- PASS: TestWrongPasswordAndTamper (0.05s)
+=== RUN   TestRecoveryKeyFormat
+--- PASS: TestRecoveryKeyFormat (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/portablevault	0.975s

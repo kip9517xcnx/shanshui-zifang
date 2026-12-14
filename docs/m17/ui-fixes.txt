@@ -1,0 +1,3 @@
+Connected duration: backend connectedAt; frontend ticks; pill changed 已连接 · 00:00:00 -> 已连接 · 00:00:02.
+Connecting semantics: first connection pill shows 连接中, not 重连中; connecting has its own blue chip/status.
+Scroll reset: detail scrollTop 1267.33 -> 0 after switching tunnel.

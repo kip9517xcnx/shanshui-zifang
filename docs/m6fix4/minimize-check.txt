@@ -1,0 +1,8 @@
+v0.5.8 normal app, SHANSHUI_DEBUG=1
+before close: visible=True iconic=False
+WM_CLOSE -> process alive, iconic=True, visible=True (taskbar entry)
+app.log: main window minimized to taskbar
+second exe same data dir: second_exited=True
+after second: iconic=False visible=True
+CDP UI_LEN=705, contains SSH 隧道
+IPC activation still works; no white screen

@@ -1,0 +1,6 @@
+v0.5.5 test: first normal instance started, main window titled 山水 · SSH 隧道
+second instance started with same data dir:
+second_exited=True code=0 first_alive=True
+app.log: existing instance activated
+ActivateExistingWindow calls ShowWindow(SW_RESTORE)+SetForegroundWindow; returns true only if IsWindowVisible
+tray icon changed to assets/tray-32.png and explicit tray.Show()

@@ -1,0 +1,5 @@
+Wails test mode + CDP:
+设置页显示: 启动后自动连接隧道 / 开机自启
+HAS_AUTOCONNECT=true
+HAS_AUTOSTART=true
+defaults: auto-connect treated as enabled when settings not yet configured; launch-at-login off

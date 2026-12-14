@@ -1,0 +1,4 @@
+App started in portable mode with AutoConnectOnNextStart=true and a real SSH tunnel.
+Before unlock: local forward port 19095 accepted no SSH banner (no connection).
+After unlock: auto-connect log appeared, tunnel connected, local port returned SSH-2.0-OpenSSH_9.6p1.
+No auto-connect / tunnel connecting logs before unlock.

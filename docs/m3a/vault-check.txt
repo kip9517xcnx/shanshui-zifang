@@ -1,0 +1,5 @@
+Wails test mode + CDP:
+unlock -> new credential "M3 测试站点" / "vault-user" / password entered
+list shows site+username; PASSWORD_VISIBLE=false
+restart app: RESTORED=true
+encrypted profiles.dpapi: plaintext_password=False, plaintext_site=False, size=390

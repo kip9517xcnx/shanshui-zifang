@@ -1,0 +1,6 @@
+Before: browserhost window VIS=True? old app had toolwindow/off-screen: EX=0x08000180 RECT=-32768,-32768 (hidden).
+Cause 1: browserclient sent SHANSHUI_BROWSERHOST_VISIBLE=true, main compared == "1".
+Cause 2: visible branch did not set WS_VISIBLE; test window remained VIS=False at on-screen rect.
+Fix: accept true/1; add WS_VISIBLE in visible branch; SetForegroundWindow.
+After: browser window VIS=True STYLE=0x14CF0000 EX=0x00000100 RECT=114,114-1214,874.
+Through app tunnel: /health ok; /fingerprint browser window opened.

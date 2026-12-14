@@ -1,0 +1,19 @@
+.ssh-terminal { display:flex; height:100%; flex-direction:column; background:#000; }
+.ssh-terminal .titlebar { background:linear-gradient(var(--bg-card),var(--bg-window)); }
+.ssh-terminal .titlebar-brand { flex:1; min-width:0; }
+.ssh-terminal .titlebar-brand svg { flex:none; }
+.ssh-terminal .titlebar-name, .ssh-terminal .titlebar-sub, .terminal-connection .desktop-state {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.ssh-terminal .titlebar-name { flex-shrink:0; max-width:60%; }
+.ssh-terminal .titlebar-controls { margin-left:6px; }
+.terminal-connection { display:flex; align-items:center; gap:8px; max-width:46%; padding-left:8px; app-region:no-drag; --wails-draggable:no-drag; }
+.terminal-connection .btn { flex:none; }
+.ssh-terminal-screen { flex:1; min-height:0; min-width:0; padding:9px 10px 6px; overflow:hidden; background:#000; }
+.ssh-terminal-screen > .xterm { height:100%; }
+.terminal-menu { position:fixed; z-index:3; width:192px; padding:4px; border:1px solid var(--border); border-radius:5px; background:var(--bg-card); box-shadow:var(--window-shadow); }
+.terminal-menu button { display:flex; align-items:center; justify-content:space-between; width:100%; padding:6px 9px; color:var(--text); background:transparent; border:0; border-radius:3px; font:inherit; }
+.terminal-menu button:enabled:is(:hover,:focus-visible) { background:var(--bg-hover); }
+.terminal-menu button:disabled { opacity:.45; }
+.terminal-menu kbd { color:var(--text-muted); font:11px Consolas,monospace; }
+@media (max-width:560px) { .ssh-terminal .titlebar-btn { width:34px; } .ssh-terminal .titlebar-sub { display:none; } .ssh-terminal .titlebar-name { max-width:100%; } }

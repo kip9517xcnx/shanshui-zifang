@@ -1,0 +1,784 @@
+{
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "environment": {
+    "os": "Windows 11 Pro",
+    "build": "26200",
+    "architecture": "x64",
+    "browser": "Mullvad Browser 16.0.3",
+    "gecko": "153.8.0esr",
+    "geckodriver": "0.37.1",
+    "archiveBytes": 110171352,
+    "unpackedBrowserBytes": 295824480,
+    "isolatedProfiles": true
+  },
+  "downloadVerification": [
+    {
+      "name": "mullvad-browser-windows-x86_64-16.0.3.exe",
+      "sha256": "22d99048713e00ca8d5094feade7363f7c7653b131424df7149f419dc87ca530",
+      "matchesGitHub": true
+    },
+    {
+      "name": "sha256sums-signed-build.txt",
+      "sha256": "6bfa68e632e45774f447993c6c5d864f7e9e4fb05dcca57dae6cbd9496ac102c",
+      "matchesGitHub": true
+    },
+    {
+      "name": "geckodriver-v0.37.1-win64.zip",
+      "sha256": "dfed9315abe8d2fbc1b6161a2ee8002452e79cf05ee92fdc653a4e26bc35edd8",
+      "matchesGitHub": true
+    }
+  ],
+  "browserNativeReports": [
+    {
+      "run": "native-baseline",
+      "url": "http://127.0.0.1:64966/probe?run=native-baseline",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "platform": "Win32",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "language": "en-US",
+      "hardwareConcurrency": 4,
+      "webdriver": false,
+      "timeZone": "Atlantic/Reykjavik",
+      "timeZoneOffset": 0,
+      "screen": {
+        "width": 1400,
+        "height": 500,
+        "availWidth": 1400,
+        "availHeight": 500,
+        "depth": 24
+      },
+      "window": {
+        "innerWidth": 1400,
+        "innerHeight": 500,
+        "outerWidth": 1400,
+        "outerHeight": 500,
+        "devicePixelRatio": 2
+      },
+      "apis": {
+        "rtc": "function",
+        "mediaDevices": "object",
+        "webgpu": "undefined",
+        "localFonts": "undefined",
+        "webview": "undefined"
+      },
+      "cookiesBefore": "shanshui_probe=native-baseline",
+      "localStorageBefore": "native-baseline",
+      "rtc": "created",
+      "canvas": {
+        "first": "584b4366",
+        "second": "6eb45174",
+        "stableWithinPage": false,
+        "length": 882
+      },
+      "webgl": {
+        "vendor": "Mozilla",
+        "renderer": "Mozilla",
+        "unmaskedVendor": "Mozilla",
+        "unmaskedRenderer": "Mozilla",
+        "maxTextureSize": 2048
+      },
+      "fontChecks": {
+        "Arial": true,
+        "Calibri": true,
+        "Segoe UI": true,
+        "Times New Roman": true,
+        "Consolas": true,
+        "Microsoft YaHei": true,
+        "Noto Sans": true
+      },
+      "cookiesAfter": "shanshui_probe=native-baseline",
+      "localStorageAfter": "native-baseline",
+      "permissionStates": {
+        "geolocation": "prompt",
+        "notifications": "prompt",
+        "camera": "prompt",
+        "microphone": "prompt"
+      }
+    },
+    {
+      "run": "native-restart",
+      "url": "http://127.0.0.1:64966/probe?run=native-restart",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "platform": "Win32",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "language": "en-US",
+      "hardwareConcurrency": 4,
+      "webdriver": false,
+      "timeZone": "Atlantic/Reykjavik",
+      "timeZoneOffset": 0,
+      "screen": {
+        "width": 1400,
+        "height": 900,
+        "availWidth": 1400,
+        "availHeight": 900,
+        "depth": 24
+      },
+      "window": {
+        "innerWidth": 1400,
+        "innerHeight": 900,
+        "outerWidth": 1400,
+        "outerHeight": 900,
+        "devicePixelRatio": 2
+      },
+      "apis": {
+        "rtc": "function",
+        "mediaDevices": "object",
+        "webgpu": "undefined",
+        "localFonts": "undefined",
+        "webview": "undefined"
+      },
+      "cookiesBefore": "",
+      "localStorageBefore": null,
+      "rtc": "created",
+      "canvas": {
+        "first": "da39a2ed",
+        "second": "c8611381",
+        "stableWithinPage": false,
+        "length": 882
+      },
+      "webgl": {
+        "vendor": "Mozilla",
+        "renderer": "Mozilla",
+        "unmaskedVendor": "Mozilla",
+        "unmaskedRenderer": "Mozilla",
+        "maxTextureSize": 2048
+      },
+      "fontChecks": {
+        "Arial": true,
+        "Calibri": true,
+        "Segoe UI": true,
+        "Times New Roman": true,
+        "Consolas": true,
+        "Microsoft YaHei": true,
+        "Noto Sans": true
+      },
+      "cookiesAfter": "shanshui_probe=native-restart",
+      "localStorageAfter": "native-restart",
+      "permissionStates": {
+        "geolocation": "prompt",
+        "notifications": "prompt",
+        "camera": "prompt",
+        "microphone": "prompt"
+      }
+    },
+    {
+      "run": "native-bidi-embedded",
+      "url": "http://127.0.0.1:64966/probe?run=native-bidi-embedded",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "platform": "Win32",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "language": "en-US",
+      "hardwareConcurrency": 4,
+      "webdriver": true,
+      "timeZone": "Atlantic/Reykjavik",
+      "timeZoneOffset": 0,
+      "screen": {
+        "width": 1400,
+        "height": 900,
+        "availWidth": 1400,
+        "availHeight": 900,
+        "depth": 24
+      },
+      "window": {
+        "innerWidth": 1400,
+        "innerHeight": 900,
+        "outerWidth": 1400,
+        "outerHeight": 900,
+        "devicePixelRatio": 2
+      },
+      "apis": {
+        "rtc": "function",
+        "mediaDevices": "object",
+        "webgpu": "undefined",
+        "localFonts": "undefined",
+        "webview": "undefined"
+      },
+      "cookiesBefore": "",
+      "localStorageBefore": null,
+      "rtc": "created",
+      "canvas": {
+        "first": "d8ed25b5",
+        "second": "9f46e2c0",
+        "stableWithinPage": false,
+        "length": 886
+      },
+      "webgl": {
+        "vendor": "Mozilla",
+        "renderer": "Mozilla",
+        "unmaskedVendor": "Mozilla",
+        "unmaskedRenderer": "Mozilla",
+        "maxTextureSize": 2048
+      },
+      "fontChecks": {
+        "Arial": true,
+        "Calibri": true,
+        "Segoe UI": true,
+        "Times New Roman": true,
+        "Consolas": true,
+        "Microsoft YaHei": true,
+        "Noto Sans": true
+      },
+      "cookiesAfter": "shanshui_probe=native-bidi-embedded",
+      "localStorageAfter": "native-bidi-embedded",
+      "permissionStates": {
+        "geolocation": "prompt",
+        "notifications": "prompt",
+        "camera": "prompt",
+        "microphone": "prompt"
+      }
+    }
+  ],
+  "runtimePreferences": {
+    "browser.privatebrowsing.autostart": true,
+    "browser.privatebrowsing.resetPBM.enabled": true,
+    "browser.security_level.security_slider": 4,
+    "datareporting.healthreport.uploadEnabled": false,
+    "media.peerconnection.enabled": true,
+    "media.peerconnection.ice.proxy_only": false,
+    "media.peerconnection.ice.proxy_only_if_behind_proxy": true,
+    "network.proxy.failover_direct": false,
+    "network.proxy.http": "127.0.0.1",
+    "network.proxy.ssl": "127.0.0.1",
+    "network.proxy.type": 1,
+    "network.trr.mode": 3,
+    "privacy.fingerprintingProtection": false,
+    "privacy.firstparty.isolate": true,
+    "privacy.resistFingerprinting": true,
+    "privacy.resistFingerprinting.letterboxing": true,
+    "signon.rememberSignons": false,
+    "toolkit.telemetry.enabled": false,
+    "webgl.disabled": false
+  },
+  "nativeAddons": [
+    {
+      "id": "uBlock0@raymondhill.net",
+      "name": "uBlock Origin",
+      "version": "1.77.0",
+      "active": true
+    },
+    {
+      "id": "{73a6fe31-595d-460b-a920-fcc0f8843232}",
+      "name": "NoScript",
+      "version": "13.6.39.1984",
+      "active": true
+    },
+    {
+      "id": "{d19a89b9-76c1-4a61-bcd4-49e8de916403}",
+      "name": "Mullvad Browser Extension",
+      "version": "0.9.11",
+      "active": true
+    }
+  ],
+  "webdriverAddons": [
+    {
+      "active": true,
+      "id": "default-theme@mozilla.org",
+      "name": "系统主题 — 自动",
+      "version": "1.4.2"
+    },
+    {
+      "active": false,
+      "id": "firefox-compact-light@mozilla.org",
+      "name": "明亮",
+      "version": "1.3.4"
+    },
+    {
+      "active": false,
+      "id": "firefox-compact-dark@mozilla.org",
+      "name": "深邃",
+      "version": "1.3.4"
+    },
+    {
+      "active": false,
+      "id": "firefox-alpenglow@mozilla.org",
+      "name": "Firefox 染山霞",
+      "version": "1.5.3"
+    }
+  ],
+  "webdriverControls": [
+    {
+      "name": "navigate-B",
+      "result": null,
+      "url": "http://127.0.0.1:64966/page-b"
+    },
+    {
+      "name": "back",
+      "result": null,
+      "url": "http://127.0.0.1:64966/page-a"
+    },
+    {
+      "name": "forward",
+      "result": null,
+      "url": "http://127.0.0.1:64966/page-b"
+    },
+    {
+      "name": "SPA",
+      "result": {
+        "title": "山水 SPA 地址变化",
+        "url": "http://127.0.0.1:64966/spa?changed=1#position"
+      },
+      "url": "http://127.0.0.1:64966/spa?changed=1#position"
+    },
+    {
+      "name": "new-tab",
+      "handles": [
+        "0c150add-47c2-4fd4-8b3e-fda9e0baa8a9",
+        "b5a9c5b6-7793-4fd3-b7af-70c85933c127"
+      ],
+      "url": "http://127.0.0.1:64966/new-tab"
+    },
+    {
+      "name": "close-tab",
+      "handles": [
+        "0c150add-47c2-4fd4-8b3e-fda9e0baa8a9"
+      ]
+    }
+  ],
+  "bidiEvents": {
+    "results": [
+      {
+        "name": "spa",
+        "value": {
+          "title": "山水 SPA 地址变化",
+          "url": "http://127.0.0.1:64966/spa?changed=1#position"
+        }
+      }
+    ],
+    "events": [
+      {
+        "type": "event",
+        "method": "browsingContext.contextCreated",
+        "params": {
+          "context": "7d75dbd7-32e6-4fb2-9db8-91a48ed361b0",
+          "children": null,
+          "originalOpener": null,
+          "url": "about:mullvad-browser",
+          "userContext": "default",
+          "clientWindow": "53b4d357-bf71-4cca-a4eb-28996f6cffbe",
+          "parent": null,
+          "moz:scope": "content",
+          "moz:name": ""
+        }
+      },
+      {
+        "type": "event",
+        "method": "browsingContext.contextCreated",
+        "params": {
+          "context": "6e7e7fed-e94f-44ab-ae57-36e56da1f8f6",
+          "children": null,
+          "originalOpener": null,
+          "url": "http://127.0.0.1:64966/probe?run=content-only-embed",
+          "userContext": "default",
+          "clientWindow": "53b4d357-bf71-4cca-a4eb-28996f6cffbe",
+          "parent": null,
+          "moz:scope": "content",
+          "moz:name": ""
+        }
+      },
+      {
+        "type": "success",
+        "id": 1,
+        "result": {
+          "subscription": "13f42a09-b5f2-4100-a66c-7ab164e3d3d7"
+        }
+      },
+      {
+        "type": "event",
+        "method": "browsingContext.historyUpdated",
+        "params": {
+          "context": "6e7e7fed-e94f-44ab-ae57-36e56da1f8f6",
+          "timestamp": 1795793730489,
+          "url": "http://127.0.0.1:64966/spa?changed=1#position"
+        }
+      },
+      {
+        "type": "event",
+        "method": "browsingContext.contextCreated",
+        "params": {
+          "children": null,
+          "context": "0eda9932-cc2e-4291-83c1-b46f35ddc369",
+          "originalOpener": null,
+          "url": "about:blank",
+          "userContext": "default",
+          "clientWindow": "53b4d357-bf71-4cca-a4eb-28996f6cffbe",
+          "parent": null,
+          "moz:scope": "content",
+          "moz:name": ""
+        }
+      },
+      {
+        "type": "event",
+        "method": "browsingContext.navigationStarted",
+        "params": {
+          "context": "0eda9932-cc2e-4291-83c1-b46f35ddc369",
+          "navigation": "894e3e0c-5f5b-4e47-88c7-1d663ae45d10",
+          "timestamp": 1795793730639,
+          "url": "http://127.0.0.1:64966/bidi-new-tab"
+        }
+      },
+      {
+        "type": "event",
+        "method": "browsingContext.load",
+        "params": {
+          "context": "0eda9932-cc2e-4291-83c1-b46f35ddc369",
+          "timestamp": 1795793730829,
+          "url": "http://127.0.0.1:64966/bidi-new-tab",
+          "navigation": "894e3e0c-5f5b-4e47-88c7-1d663ae45d10"
+        }
+      }
+    ]
+  },
+  "directBidi": {
+    "session": {
+      "sessionId": "6b7bde24-30c1-4df4-a1f3-7928f510400b",
+      "capabilities": {
+        "acceptInsecureCerts": false,
+        "browserName": "mullvadbrowser",
+        "browserVersion": "153.8.0",
+        "platformName": "windows",
+        "setWindowRect": true,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+        "moz:buildID": "20261123093000",
+        "moz:headless": false,
+        "moz:platformVersion": "10.0",
+        "moz:processID": 60152,
+        "moz:profile": "<user>\\AppData\\Local\\Temp\\shanshui-mullvad-eval-WrKbmo\\profiles\\direct-bidi",
+        "moz:shutdownTimeout": 60000
+      }
+    },
+    "evaluation": {
+      "webdriver": true,
+      "language": "en-US",
+      "hardware": 4,
+      "timezone": "Atlantic/Reykjavik",
+      "report": {
+        "run": "direct-bidi-retry",
+        "url": "http://127.0.0.1:64966/probe?run=direct-bidi-retry",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+        "platform": "Win32",
+        "languages": [
+          "en-US",
+          "en"
+        ],
+        "language": "en-US",
+        "hardwareConcurrency": 4,
+        "webdriver": true,
+        "timeZone": "Atlantic/Reykjavik",
+        "timeZoneOffset": 0,
+        "screen": {
+          "width": 1400,
+          "height": 900,
+          "availWidth": 1400,
+          "availHeight": 900,
+          "depth": 24
+        },
+        "window": {
+          "innerWidth": 1400,
+          "innerHeight": 900,
+          "outerWidth": 1400,
+          "outerHeight": 900,
+          "devicePixelRatio": 2
+        },
+        "apis": {
+          "rtc": "function",
+          "mediaDevices": "object",
+          "webgpu": "undefined",
+          "localFonts": "undefined",
+          "webview": "undefined"
+        },
+        "cookiesBefore": "",
+        "localStorageBefore": null,
+        "rtc": "created",
+        "canvas": {
+          "first": "fa8eb530",
+          "second": "5e034c29",
+          "stableWithinPage": false,
+          "length": 878
+        },
+        "webgl": {
+          "vendor": "Mozilla",
+          "renderer": "Mozilla",
+          "unmaskedVendor": "Mozilla",
+          "unmaskedRenderer": "Mozilla",
+          "maxTextureSize": 2048
+        },
+        "fontChecks": {
+          "Arial": true,
+          "Calibri": true,
+          "Segoe UI": true,
+          "Times New Roman": true,
+          "Consolas": true,
+          "Microsoft YaHei": true,
+          "Noto Sans": true
+        },
+        "cookiesAfter": "shanshui_probe=direct-bidi-retry",
+        "localStorageAfter": "direct-bidi-retry",
+        "permissionStates": {
+          "geolocation": "prompt",
+          "notifications": "prompt",
+          "camera": "prompt",
+          "microphone": "prompt"
+        }
+      }
+    },
+    "after": {
+      "run": "direct-bidi-after-session",
+      "url": "http://127.0.0.1:64966/probe?run=direct-bidi-after-session",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "platform": "Win32",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "language": "en-US",
+      "hardwareConcurrency": 4,
+      "webdriver": true,
+      "timeZone": "Atlantic/Reykjavik",
+      "timeZoneOffset": 0,
+      "screen": {
+        "width": 1400,
+        "height": 900,
+        "availWidth": 1400,
+        "availHeight": 900,
+        "depth": 24
+      },
+      "window": {
+        "innerWidth": 1400,
+        "innerHeight": 900,
+        "outerWidth": 1400,
+        "outerHeight": 900,
+        "devicePixelRatio": 2
+      },
+      "apis": {
+        "rtc": "function",
+        "mediaDevices": "object",
+        "webgpu": "undefined",
+        "localFonts": "undefined",
+        "webview": "undefined"
+      },
+      "cookiesBefore": "shanshui_probe=direct-bidi-retry",
+      "localStorageBefore": "direct-bidi-retry",
+      "rtc": "created",
+      "canvas": {
+        "first": "af7b8647",
+        "second": "50b15739",
+        "stableWithinPage": false,
+        "length": 878
+      },
+      "webgl": {
+        "vendor": "Mozilla",
+        "renderer": "Mozilla",
+        "unmaskedVendor": "Mozilla",
+        "unmaskedRenderer": "Mozilla",
+        "maxTextureSize": 2048
+      },
+      "fontChecks": {
+        "Arial": true,
+        "Calibri": true,
+        "Segoe UI": true,
+        "Times New Roman": true,
+        "Consolas": true,
+        "Microsoft YaHei": true,
+        "Noto Sans": true
+      },
+      "cookiesAfter": "shanshui_probe=direct-bidi-after-session",
+      "localStorageAfter": "direct-bidi-after-session",
+      "permissionStates": {
+        "geolocation": "prompt",
+        "notifications": "prompt",
+        "camera": "prompt",
+        "microphone": "prompt"
+      }
+    },
+    "eventTypes": [
+      "browsingContext.contextCreated",
+      "browsingContext.load",
+      "browsingContext.contextCreated",
+      "browsingContext.historyUpdated"
+    ],
+    "history": {
+      "back": "http://127.0.0.1:64966/probe?run=native-bidi-embedded",
+      "forward": "http://127.0.0.1:64966/page-a"
+    }
+  },
+  "embedding": [
+    {
+      "actualParent": 639045170,
+      "child": 67634868,
+      "dpiContext": 34,
+      "error": "The operation completed successfully.",
+      "event": "reparent",
+      "host": 639045170,
+      "newStyle": "560b0000",
+      "oldStyle": "16cf0000",
+      "previousParent": 65548,
+      "time": "2026-11-27T23:50:06.2565398+08:00"
+    },
+    {
+      "child": 67634868,
+      "childClient": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 1196,
+        "Bottom": 737
+      },
+      "event": "layout",
+      "host": 639045170,
+      "hostClient": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 1218,
+        "Bottom": 844
+      },
+      "parent": 639045170,
+      "time": "2026-11-27T23:50:06.3150672+08:00"
+    },
+    {
+      "child": 67634868,
+      "childClient": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 1196,
+        "Bottom": 737
+      },
+      "event": "layout",
+      "host": 639045170,
+      "hostClient": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 1218,
+        "Bottom": 844
+      },
+      "parent": 639045170,
+      "time": "2026-11-27T23:50:06.3865958+08:00"
+    }
+  ],
+  "resize": [
+    {
+      "hostRequested": {
+        "width": 980,
+        "height": 720
+      },
+      "page": {
+        "devicePixelRatio": 2,
+        "innerHeight": 350,
+        "innerWidth": 600,
+        "screenHeight": 350,
+        "screenWidth": 600
+      }
+    },
+    {
+      "hostRequested": {
+        "width": 1240,
+        "height": 900
+      },
+      "page": {
+        "devicePixelRatio": 2,
+        "innerHeight": 450,
+        "innerWidth": 600,
+        "screenHeight": 450,
+        "screenWidth": 600
+      }
+    },
+    {
+      "hostRequested": {
+        "width": 1600,
+        "height": 1000
+      },
+      "page": {
+        "devicePixelRatio": 2,
+        "innerHeight": 500,
+        "innerWidth": 1000,
+        "screenHeight": 500,
+        "screenWidth": 1000
+      }
+    },
+    {
+      "hostRequested": {
+        "width": 1240,
+        "height": 900
+      },
+      "page": {
+        "devicePixelRatio": 2,
+        "innerHeight": 450,
+        "innerWidth": 600,
+        "screenHeight": 450,
+        "screenWidth": 600
+      }
+    }
+  ],
+  "keyboard": {
+    "webdriver": {
+      "focused": "typing",
+      "value": "山水 abc123"
+    },
+    "nativeBeforeActivationForwarding": "",
+    "nativeAfterActivationForwarding": "山水键盘复测123",
+    "nativeActiveElement": "typing"
+  },
+  "realShanshuiProxy": [
+    {
+      "name": "route-not-ready",
+      "loaded": false,
+      "error": "Reached error page: about:neterror?e=connectionFailure&u=https%3A//example.com/%3Fshanshui-test%3Dunready&c=UTF-8&captivePortalState=unknown&d=%E5%BD%93%E8%AF%95%E5%9B%BE%E4%B8%8E%20example.com%20%E8%81%94%E7%B3%BB%E6%97%B6%EF%BC%8C%E8%BF%9E%E6%8E%A5%E8%A2%AB%E6%8B%92%E7%BB%9D%E3%80%82&a="
+    },
+    {
+      "name": "route-ready",
+      "loaded": true,
+      "url": "https://example.com/?shanshui-test=ready",
+      "title": "Example Domain"
+    },
+    {
+      "name": "host-not-allowed",
+      "loaded": false,
+      "error": "Reached error page: about:neterror?e=proxyConnectFailure&u=https%3A//www.iana.org/&c=UTF-8&captivePortalState=unknown&d=%E5%B0%9D%E8%AF%95%E8%81%94%E7%B3%BB%E6%82%A8%E6%8C%87%E5%AE%9A%E7%9A%84%E4%BB%A3%E7%90%86%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%97%B6%E8%BF%9E%E6%8E%A5%E8%A2%AB%E6%8B%92%E7%BB%9D%E3%80%82%E8%AF%B7%E6%A3%80%E6%9F%A5%E6%82%A8%E7%9A%84%E4%BB%A3%E7%90%86%E8%AE%BE%E7%BD%AE%E7%84%B6%E5%90%8E%E5%86%8D%E8%AF%95%E3%80%82&a="
+    },
+    {
+      "name": "route-disconnected",
+      "loaded": false,
+      "error": "Reached error page: about:neterror?e=connectionFailure&u=https%3A//example.com/%3Fshanshui-test%3Ddisconnected&c=UTF-8&captivePortalState=unknown&d=%E5%BD%93%E8%AF%95%E5%9B%BE%E4%B8%8E%20example.com%20%E8%81%94%E7%B3%BB%E6%97%B6%EF%BC%8C%E8%BF%9E%E6%8E%A5%E8%A2%AB%E6%8B%92%E7%BB%9D%E3%80%82&a="
+    }
+  ],
+  "realProxyDials": [
+    {
+      "address": "example.com:443",
+      "error": "",
+      "network": "tcp",
+      "time": "2026-11-27T23:38:40.9529543+08:00"
+    }
+  ],
+  "newWindowShortcut": [
+    {
+      "title": "Mullvad 浏览器",
+      "application": "mullvadbrowser.exe"
+    },
+    {
+      "title": "山水 · Mullvad 嵌入实测",
+      "application": "embedding-probe.exe"
+    },
+    {
+      "title": "山水 Mullvad 验证 · native-restart — Mullvad 浏览器",
+      "application": "mullvadbrowser.exe"
+    }
+  ],
+  "coverageLimits": [
+    "单台 Windows 11 x64",
+    "跨显示器与 DPI 切换未验收",
+    "中文输入验证覆盖直接文字输入，完整 IME 候选窗未验收",
+    "摄像头和麦克风只查询默认权限，没有授权使用设备",
+    "未做抓包级 DNS、DoH、WebRTC、QUIC 全路径泄漏审计",
+    "未进行实际 SSH 服务器或 Tor 网络连接",
+    "未验收持久登录、密码迁移、下载和上传对话框、网页全屏",
+    "未将原型集成到山水产品入口"
+  ]
+}

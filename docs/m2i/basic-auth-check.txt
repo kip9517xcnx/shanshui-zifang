@@ -1,0 +1,1 @@
+{"id":2,"event":"stats","ok":true,"blocked":1,"lastTarget":"http://127.0.0.1:58949/","lastReason":"Basic Auth 已阻断"}

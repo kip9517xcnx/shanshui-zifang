@@ -1,0 +1,4 @@
+PageKey(site, identity) = identity + 0x1f + site when identity non-empty; legacy site-only key otherwise.
+browserSites and browserhost control site map now keyed by PageKey; same site name in two tunnels no longer collides.
+TestPageKey PASS: same site + tunnel-a != same site + tunnel-b; legacy key stable.
+browser:site-closed emits display site name plus pageKey; frontend still matches by site name.

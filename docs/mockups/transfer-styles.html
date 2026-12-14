@@ -1,0 +1,213 @@
+<div id="ss-transfer-studies" lang="zh-CN">
+  <style>
+    #ss-transfer-studies {container-type:inline-size;color-scheme:light dark;font-family:Inter,"Microsoft YaHei UI","PingFang SC",sans-serif}
+    #ss-transfer-studies * {box-sizing:border-box}
+    #ss-transfer-studies [hidden] {display:none!important}
+    #ss-transfer-studies .viz-carousel>section {min-height:602px; padding:14px 6px}
+    #ss-transfer-studies .ss-product {--ink:light-dark(#222b30,#e7ecee);--sub:light-dark(#52606a,#bac6cc);--base:light-dark(#fbfcfc,#181d20);--wash:light-dark(#f0f3f3,#22292d);--edge:light-dark(#cdd5d7,#424c50);--act:light-dark(#244c4b,#acd9cd);--on:light-dark(#fff,#142d28);--mark:light-dark(#176046,#abe2c9);--warn:light-dark(#785520,#f2d09c);color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:12px;box-shadow:0 14px 35px light-dark(#14292c14,#0005);max-width:900px;margin:auto;overflow:hidden;font-size:14px}
+    #ss-transfer-studies [data-layout="compact"] {max-width:690px}
+    #ss-transfer-studies [data-layout="wizard"] {--act:light-dark(#424e6f,#b8c7ef);--on:light-dark(#fff,#202941);--wash:light-dark(#f1f2f6,#272a36);max-width:780px}
+    #ss-transfer-studies [data-layout="work"] {--act:light-dark(#37404a,#d6dce0);--on:light-dark(#fff,#202427);--wash:light-dark(#f1f2f3,#25292c)}
+    #ss-transfer-studies .ss-chrome,#ss-transfer-studies .ss-head,#ss-transfer-studies .ss-foot,#ss-transfer-studies .ss-line,#ss-transfer-studies .ss-control,#ss-transfer-studies .ss-steps {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    #ss-transfer-studies .ss-chrome {padding:10px 16px;background:var(--wash);border-bottom:1px solid var(--edge);color:var(--sub);font-size:12px;justify-content:space-between}
+    #ss-transfer-studies .ss-brand {display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+    #ss-transfer-studies .ss-crumb {font-weight:400;color:var(--sub)}
+    #ss-transfer-studies h2,#ss-transfer-studies h3,#ss-transfer-studies p,#ss-transfer-studies dl,#ss-transfer-studies dd {margin:0}
+    #ss-transfer-studies h2 {font-size:22px;letter-spacing:-.02em;line-height:1.35;font-weight:600}
+    #ss-transfer-studies h3 {font-size:15px;line-height:1.5;font-weight:600}
+    #ss-transfer-studies .ss-main {padding:18px 20px 16px}
+    #ss-transfer-studies .ss-head {justify-content:space-between;align-items:flex-start;margin-bottom:15px}
+    #ss-transfer-studies .ss-meta {margin-top:5px;color:var(--sub);font-size:12px;overflow-wrap:anywhere}
+    #ss-transfer-studies .ss-product button,#ss-transfer-studies .ss-product select,#ss-transfer-studies .ss-product input[type=search] {font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:6px;min-height:32px;max-width:100%;padding:5px 9px}
+    #ss-transfer-studies .ss-product button {white-space:normal}
+    #ss-transfer-studies .ss-product button:hover:not(:disabled),#ss-transfer-studies .ss-product button[aria-pressed=true] {background:var(--wash);border-color:var(--act)}
+    #ss-transfer-studies .ss-product button.primary {background:var(--act);color:var(--on);border-color:var(--act);font-weight:600;padding-inline:13px}
+    #ss-transfer-studies .ss-product button.primary:hover:not(:disabled) {background:var(--act);filter:brightness(.94)}
+    #ss-transfer-studies .ss-product button:disabled {opacity:.48}
+    #ss-transfer-studies .ss-line {justify-content:space-between;margin:10px 0}
+    #ss-transfer-studies .ss-search {flex:1 1 150px;min-width:0}
+    #ss-transfer-studies .ss-product input[type=checkbox] {width:16px;height:16px;flex:none;accent-color:var(--act);margin:0}
+    #ss-transfer-studies .ss-control {gap:6px;font-size:12px;color:var(--sub);justify-content:flex-end}
+    #ss-transfer-studies .ss-control select {font-size:13px}
+    #ss-transfer-studies .ss-list {border-top:1px solid var(--edge)}
+    #ss-transfer-studies .ss-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:var(--rs,9px) 1px;border-bottom:1px solid var(--edge)}
+    #ss-transfer-studies .ss-row .ss-ident {display:flex;align-items:center;gap:10px;min-width:0}
+    #ss-transfer-studies .ss-ident label,#ss-transfer-studies .ss-ident .ss-item {min-width:0}
+    #ss-transfer-studies .ss-name {display:block;font-weight:600;overflow-wrap:anywhere}
+    #ss-transfer-studies .ss-url {display:block;color:var(--sub);font-size:12px;font-family:"IBM Plex Mono",Consolas,"Microsoft YaHei UI",monospace;overflow-wrap:anywhere;margin-top:3px}
+    #ss-transfer-studies .ss-state {font-size:12px;color:var(--sub)}
+    #ss-transfer-studies .ss-state.ok {color:var(--mark)}
+    #ss-transfer-studies .ss-mini {font-size:12px!important;min-height:27px!important}
+    #ss-transfer-studies .ss-foot {padding:12px 18px;border-top:1px solid var(--edge);background:var(--wash);justify-content:flex-end}
+    #ss-transfer-studies .ss-summary {margin-right:auto;color:var(--sub);font-size:13px}
+    #ss-transfer-studies .ss-steps {margin:0 0 16px;gap:3px;padding:0;list-style:none}
+    #ss-transfer-studies .ss-steps li {padding:8px 4px;flex:1;border-bottom:3px solid var(--edge);color:var(--sub);font-size:13px}
+    #ss-transfer-studies .ss-steps li[aria-current=step] {color:var(--act);border-color:var(--act);font-weight:600}
+    #ss-transfer-studies .ss-steps b {font-family:Consolas,monospace;font-weight:500;margin-right:4px}
+    #ss-transfer-studies [data-layout=wizard] .ss-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;border:0}
+    #ss-transfer-studies [data-layout=wizard] .ss-row {grid-template-columns:1fr;gap:6px;background:var(--wash);padding:var(--rs,9px) 11px;border:1px solid var(--edge);border-radius:7px;align-content:start}
+    #ss-transfer-studies .ss-split {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(165px,.72fr);gap:16px}
+    #ss-transfer-studies .ss-detail {background:var(--wash);border-left:2px solid var(--act);border-radius:0 7px 7px 0;padding:14px;min-width:0}
+    #ss-transfer-studies .ss-detail dt {font-size:12px;color:var(--sub);margin-top:10px}
+    #ss-transfer-studies .ss-detail dd {overflow-wrap:anywhere;font-size:13px;margin:3px 0 0}
+    #ss-transfer-studies .ss-detail .ss-mini {margin-top:12px}
+    #ss-transfer-studies .ss-product button.ss-name-btn {appearance:none;text-align:left;border:0;background:none;padding:0;min-height:26px;font-weight:600;overflow-wrap:anywhere}
+    #ss-transfer-studies [data-layout=work] .ss-row.current {background:var(--wash);box-shadow:inset 2px 0 var(--act);padding-inline:8px}
+    #ss-transfer-studies .ss-alert {background:var(--wash);color:var(--warn);border-left:2px solid var(--warn);padding:8px 10px;margin:0 0 10px;font-size:13px}
+    #ss-transfer-studies .ss-message {display:grid;align-content:center;gap:9px;min-height:180px}
+    #ss-transfer-studies .ss-message .ss-control {justify-content:start}
+    #ss-transfer-studies .ss-error {color:var(--warn)}
+    @container (max-width:560px) {
+      #ss-transfer-studies .ss-split,#ss-transfer-studies [data-layout=wizard] .ss-list {grid-template-columns:1fr}
+      #ss-transfer-studies .ss-main {padding:14px 12px}
+      #ss-transfer-studies .ss-chrome,#ss-transfer-studies .ss-foot {padding:9px 12px}
+      #ss-transfer-studies .ss-head {gap:10px}
+      #ss-transfer-studies .ss-summary {flex-basis:100%}
+      #ss-transfer-studies .ss-detail {margin-top:0}
+    }
+    @media (pointer:coarse){#ss-transfer-studies .ss-product button,#ss-transfer-studies .ss-product select,#ss-transfer-studies .ss-product label.ss-ident {min-height:44px!important}}
+  </style>
+  <div class="viz-carousel viz-dotted-background" aria-label="山水导入导出界面方案" data-previous-label="上一款" data-next-label="下一款">
+    <section data-variant="紧凑弹窗" aria-label="紧凑弹窗"><div class="ss-product" data-layout="compact" aria-label="紧凑弹窗"></div></section>
+    <section data-variant="分步向导" aria-label="分步向导" hidden><div class="ss-product" data-layout="wizard" aria-label="分步向导"></div></section>
+    <section data-variant="双栏工作区" aria-label="双栏工作区" hidden><div class="ss-product" data-layout="work" aria-label="双栏工作区"></div></section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('ss-transfer-studies');
+  if (!root) return;
+  const scenarios = {bi:'导入站点书签', be:'导出站点书签', pi:'导入账号密码', pe:'导出账号密码'};
+  const sites = [
+    {name:'项目文档', addr:'docs.example.test/guide', state:'new'},
+    {name:'发布记录', addr:'releases.example.test/history', state:'new'},
+    {name:'工作台', addr:'desk.example.test/', state:'same'},
+    {name:'接口参考', old:'旧版接口手册', addr:'api.example.test/reference', state:'rename'}
+  ];
+  const accounts = [
+    {name:'lin.demo',addr:'docs.example.test',state:'new'},
+    {name:'qa.demo',addr:'desk.example.test',state:'new'},
+    {name:'dev.demo',addr:'api.example.test',state:'same'}
+  ];
+  const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function button(action, label, options={}) {
+    const id = options.id === undefined ? '' : ' data-id="'+options.id+'"';
+    const pressed = options.pressed === undefined ? '' : ' aria-pressed="'+options.pressed+'"';
+    return '<button type="button" class="'+(options.cls || '')+'" data-action="'+action+'"'+id+pressed+(options.disabled?' disabled':'')+'>'+esc(label)+'</button>';
+  }
+  function setup(product) {
+    const layout=product.dataset.layout;
+    let scenario='bi', phase, selected, updates, focus, pending, query, prepared, onlySelected;
+    const isImport=()=>scenario.endsWith('i');
+    const isPassword=()=>scenario.startsWith('p');
+    const records=()=>isPassword()?accounts:sites;
+    const file=()=>isPassword()?'passwords.csv':'bookmarks.html';
+    const editable=i=>!isImport() || records()[i].state==='new';
+    const count=()=>selected.size+updates.size;
+    const reset=() => {
+      phase=scenario==='pi'?'source':'review'; prepared=scenario!=='pi'; pending=null; query=''; onlySelected=false; focus=0;
+      selected=new Set(records().map((_,i)=>i).filter(i=>scenario!=='pe'&&editable(i))); updates=new Set();
+    };
+    function summary() {
+      if (isImport()&&!isPassword()) return '新增 '+selected.size+' 个'+(updates.size?' · 更新 '+updates.size+' 个名称':'');
+      return '已选 '+selected.size+(isPassword()?' 条账号':' 个站点');
+    }
+    function stateText(i) {
+      const r=records()[i];
+      if(!isImport()) return selected.has(i)?(isPassword()?'已确认':'已选择'):'未选择';
+      if(r.state==='same') return '已存在 · 跳过';
+      if(r.state==='rename') return updates.has(i)?'将更新名称':'同址异名 · 跳过';
+      return selected.has(i)?'将新增':'未选择';
+    }
+    function rowAction(i) {
+      if (scenario==='pe') return button(selected.has(i)?'remove':'add',selected.has(i)?'移出':'加入导出',{id:i,cls:'ss-mini'});
+      if (scenario==='bi' && records()[i].state==='rename') return button('rename',updates.has(i)?'撤销更新':'仅更新名称',{id:i,cls:'ss-mini',pressed:updates.has(i)});
+      return '<span class="ss-state '+(selected.has(i)?'ok':'')+'">'+stateText(i)+'</span>';
+    }
+    function row(i) {
+      const r=records()[i];const id=layout+'-item-'+i;
+      const check=scenario==='pe'?'':'<input type="checkbox" data-row="'+i+'" id="'+id+'" aria-label="选择 '+esc(r.name)+'"'+(selected.has(i)?' checked':'')+(editable(i)?'':' disabled')+'>';
+      const name=layout==='work'?button('focus',r.name,{id:i,cls:'ss-name-btn'}):'<span class="ss-name">'+esc(r.name)+'</span>';
+      const addr='<span class="ss-url">'+esc(r.addr)+'</span>';
+      const item=layout==='work'||scenario==='pe'?'<span class="ss-item">'+name+addr+'</span>':'<label for="'+id+'">'+name+addr+'</label>';
+      let action=layout==='work'?'<span class="ss-state">'+stateText(i)+'</span>':rowAction(i);
+      if (layout!=='work'&&scenario==='bi'&&r.old) action='<div><div class="ss-meta">'+esc(r.old)+' → '+esc(r.name)+'</div>'+action+'</div>';
+      return '<div class="ss-row '+(layout==='work'&&focus===i?'current':'')+'" data-id="'+i+'"><div class="ss-ident">'+check+item+'</div><div>'+action+'</div></div>';
+    }
+    function detail(i) {
+      if(i===null) return '<aside class="ss-detail"><h3>条目详情</h3><p class="ss-meta">没有匹配的记录。</p></aside>';
+      const r=records()[i];return '<aside class="ss-detail"><h3>'+esc(r.name)+'</h3><dl><dt>网址</dt><dd>'+esc(r.addr)+'</dd><dt>处理方式</dt><dd>'+stateText(i)+'</dd>'+((scenario==='bi'&&r.old)?'<dt>名称变更</dt><dd>'+esc(r.old)+' → '+esc(r.name)+'</dd>':'')+'</dl>'+((scenario==='pe'||(scenario==='bi'&&r.old))?rowAction(i):'')+'</aside>';
+    }
+    function renderList() {
+      const ids=records().map((_,i)=>i).filter(i=>{
+        const r=records()[i];return (r.name+' '+r.addr+' '+(r.old||'')).toLowerCase().includes(query.toLowerCase()) && (!onlySelected || selected.has(i)||updates.has(i));
+      });
+      if(!ids.includes(focus)) focus=ids.length?ids[0]:null;
+      const list='<div class="ss-list">'+(ids.length?ids.map(row).join(''):'<p class="ss-meta">没有匹配的记录。</p>')+'</div>';
+      return layout==='work'?'<div class="ss-split">'+list+detail(focus)+'</div>':list;
+    }
+    function review() {
+      return (scenario==='pe'?'<p class="ss-alert">CSV 包含明文密码。每条账号须单独确认。</p>':'')+
+        '<div class="ss-line"><input type="search" data-search class="ss-search" aria-label="搜索记录" placeholder="'+(isPassword()?'搜索网站或账号':'搜索站点名称或网址')+'" value="'+esc(query)+'">'+button('selected',onlySelected?'显示全部':'只看已选',{pressed:onlySelected,cls:'ss-mini'})+'</div><div data-list>'+renderList()+'</div>';
+    }
+    function message(title, body) {return '<div class="ss-message"><h3>'+esc(title)+'</h3><p class="ss-meta">'+esc(body)+'</p></div>';}
+    function body() {
+      if(phase==='review')return review();
+      if(phase==='source'&&scenario==='pi'&&!prepared)return message('目标浏览器尚未就绪','先在「研发工作区」打开一个保留登录的站点，再选择密码 CSV。');
+      if(phase==='source')return message(isImport()?'选择来源文件':'选择来源浏览器',isImport()?'示例文件：'+file():'来源浏览器：研发工作区');
+      if(phase==='authorize')return message('确认加入这条密码？',records()[pending].addr+' · '+records()[pending].name+'。确认后，这条密码将包含在明文 CSV 中。');
+      if(phase==='save')return message('选择保存位置','示例目标：桌面 / '+file()+'。取消后可继续调整所选记录。');
+      if(phase==='confirm')return message('核对本次操作',summary()+' · '+(isImport()?'目标':'来源')+'浏览器：研发工作区');
+      if(phase==='done')return message(isImport()?'导入完成（演示）':'导出完成（演示）',isImport()?summary():'已保存 '+count()+(isPassword()?' 条账号到 ':' 个站点到 ')+file());
+      return message('操作已取消','尚未提交任何记录。');
+    }
+    function footer() {
+      if(phase==='source'&&scenario==='pi'&&!prepared)return button('cancel','取消')+button('prepare','打开持久会话（演示）',{cls:'primary'});
+      if(phase==='source')return button('cancel','取消')+button('next',isImport()?'预览示例文件':'预览记录',{cls:'primary'});
+      if(phase==='authorize')return button('back','取消')+button('approve','确认加入',{cls:'primary'});
+      if(phase==='save')return button('back','取消另存为')+button('save','保存示例文件',{cls:'primary'});
+      if(phase==='confirm')return button('back','返回选择')+button('finish',isImport()?'确认导入':'选择保存位置…',{cls:'primary'});
+      if(phase==='done'||phase==='closed')return button('again','重新演示');
+      const label=isImport()?(updates.size&&!selected.size?'更新 '+updates.size+' 个名称':'导入 '+count()+' 项'):(isPassword()?'保存 '+count()+' 条密码为明文 CSV…':'导出 '+count()+' 个站点…');
+      return '<span class="ss-summary" aria-live="polite">'+summary()+'</span>'+button(layout==='wizard'?'prev':'cancel',layout==='wizard'?'上一步':'取消')+button('submit',layout==='wizard'?'下一步：核对':label,{cls:'primary',disabled:!count()});
+    }
+    function render() {
+      const step=phase==='source'?0:phase==='confirm'||phase==='done'||phase==='save'?2:1;
+      const steps=layout==='wizard'?'<ol class="ss-steps">'+['来源与目标','选择记录','核对结果'].map((s,i)=>'<li'+(i===step?' aria-current="step"':'')+'><b>'+String(i+1).padStart(2,'0')+'</b> '+s+'</li>').join('')+'</ol>':'';
+      const title=scenarios[scenario];
+      product.innerHTML='<div class="ss-chrome"><div class="ss-brand"><i data-lucide="mountain" aria-hidden="true"></i>山水 <span class="ss-crumb">／ 浏览器</span></div><span>交互样式稿</span></div><div class="ss-main"><div class="ss-head"><div><h2>'+title+'</h2><p class="ss-meta">'+(isImport()?'目标':'来源')+'浏览器 · 研发工作区'+(isImport()&&prepared?'　／　'+file():'')+'</p></div><label class="ss-control">预览操作<select data-scenario aria-label="预览操作">'+Object.entries(scenarios).map(([k,v])=>'<option value="'+k+'"'+(k===scenario?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+steps+body()+'</div><div class="ss-foot">'+footer()+'</div>';
+      if(globalThis.lucide) globalThis.lucide.createIcons({attrs:{width:16,height:16}});
+    }
+    function refresh(focusSelector) {render();if(focusSelector){const e=product.querySelector(focusSelector);if(e&&!e.disabled)e.focus();}}
+    product.addEventListener('change',e=>{
+      const el=e.target;
+      if(el.matches('[data-scenario]')) {scenario=el.value;reset();refresh('[data-scenario]');return;}
+      if(el.matches('[data-row]')) {const i=+el.dataset.row;if(!editable(i))return;if(el.checked)selected.add(i);else selected.delete(i);focus=i;refresh('[data-row="'+i+'"]');}
+    });
+    product.addEventListener('input',e=>{if(e.target.matches('[data-search]')) {query=e.target.value;product.querySelector('[data-list]').innerHTML=renderList();}});
+    product.addEventListener('click',e=>{
+      const el=e.target.closest('button[data-action]');if(!el||el.disabled)return;
+      const a=el.dataset.action, i=Number(el.dataset.id);let returnFocus='';
+      if(a==='focus'){focus=i;returnFocus='[data-action="focus"][data-id="'+i+'"]';}
+      else if(a==='rename'){if(updates.has(i))updates.delete(i);else updates.add(i);focus=i;returnFocus='[data-action="rename"][data-id="'+i+'"]';}
+      else if(a==='selected'){onlySelected=!onlySelected;returnFocus='[data-action="selected"]';}
+      else if(a==='add'){pending=i;phase='authorize';returnFocus='[data-action="back"]';}
+      else if(a==='approve'){selected.add(pending);focus=pending;pending=null;phase='review';}
+      else if(a==='remove')selected.delete(i);
+      else if(a==='prepare'){prepared=true;phase='source';returnFocus='[data-action="next"]';}
+      else if(a==='prev')phase='source';
+      else if(a==='next')phase='review';
+      else if(a==='submit')phase=layout==='wizard'?'confirm':(isImport()?'done':'save');
+      else if(a==='finish')phase=isImport()?'done':'save';
+      else if(a==='back'){pending=null;phase='review';}
+      else if(a==='save')phase='done';
+      else if(a==='cancel')phase='closed';
+      else if(a==='again')reset();
+      refresh(returnFocus);
+    });
+    reset();render();
+    if(globalThis.Tweak){const density={spacing:9};const t=new globalThis.Tweak({container:product,onChange:()=>product.style.setProperty('--rs',density.spacing+'px')});t.addSlider(density,'spacing',{min:6,max:15,step:1,unit:'px',label:'条目间距'});}
+  }
+  root.querySelectorAll('.ss-product').forEach(setup);
+})();
+</script>

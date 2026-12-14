@@ -1,0 +1,5 @@
+Wails test mode + CDP: opened first site via UI.
+Parent process: bin/shanshui.exe
+Child process: bin/shanshui.exe --browserhost-control (1)
+Log: WebView2 Runtime 157.0.4341.60; no browser error
+Note: test mode keeps browserhost windows offscreen; production uses visible windows.

@@ -1,0 +1,6 @@
+=== RUN   TestStoreRoundTripEncrypted
+--- PASS: TestStoreRoundTripEncrypted (0.19s)
+=== RUN   TestStoreRejectsCorruptFile
+--- PASS: TestStoreRejectsCorruptFile (0.01s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/profile	1.046s

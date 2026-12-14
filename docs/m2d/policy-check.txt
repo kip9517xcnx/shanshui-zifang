@@ -1,0 +1,1 @@
+{"beforeNav":{"id":2,"event":"stats","ok":true,"blocked":1,"lastTarget":"https://example.com/remote.js","lastReason":"子资源不在站点允许的本地 origin 内"},"afterNav":{"id":4,"event":"stats","ok":true,"blocked":2,"lastTarget":"https://example.com/","lastReason":"目标不在站点允许的本地 origin 内"}}

@@ -1,0 +1,7 @@
+# 公开发行脱敏说明。本文件中的公网地址已一致映射为 RFC 5737 示例地址，保留跳数与来源关系。认证时间、账号、来源端口、进程号和公钥指纹使用明确占位符。
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 192.0.2.11 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 203.0.113.10 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 192.0.2.11 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 192.0.2.11 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 203.0.113.10 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>
+<auth-time> <ssh-server> sshd[<pid>]: Accepted publickey for <ssh-user> from 203.0.113.10 port <source-port> ssh2: ED25519 SHA256:<public-key-fingerprint>

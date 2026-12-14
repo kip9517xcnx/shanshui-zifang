@@ -1,0 +1,9 @@
+
+Name                            Length
+----                            ------
+logs                            
+webview2                        
+webview2-browser                
+profiles.dpapi                  454
+profiles.dpapi.pre-portable.bak 454
+

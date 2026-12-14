@@ -1,0 +1,13 @@
+=== RUN   TestPersistBrowserSessionOnlyKeepLogin
+--- PASS: TestPersistBrowserSessionOnlyKeepLogin (0.37s)
+=== RUN   TestSessionDecisionIgnoreClearsTabs
+2026/11/24 08:31:29 browser session recovery declined (1 tabs)
+--- PASS: TestSessionDecisionIgnoreClearsTabs (0.15s)
+PASS
+ok  	github.com/shanshui/shanshui	0.859s
+=== RUN   TestSessionDirtyAndCleanRoundTrip
+--- PASS: TestSessionDirtyAndCleanRoundTrip (0.34s)
+=== RUN   TestSessionRejectsCorruptFile
+--- PASS: TestSessionRejectsCorruptFile (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/browsersession	0.939s

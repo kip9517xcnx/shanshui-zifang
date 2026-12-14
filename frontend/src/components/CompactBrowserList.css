@@ -1,0 +1,50 @@
+.bcl-modal { container-type: inline-size; }
+.bcl-modal .wizard-header, .bcl-modal .wizard-footer { flex: none; }
+.bcl-modal .wizard-body { padding: 12px 14px; }
+.bcl-modal .hint { margin: 0 0 8px; }
+.bcl-toolbar, .bcl-actions, .bcl-pw-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bcl-toolbar { margin-bottom: 8px; }
+.bcl-toolbar .bcl-search { flex: 1 1 160px; min-width: 0; }
+.bcl-summary { flex: 1 1 auto; color: var(--text-sub); font-size: 12px; }
+.bcl-filename { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bcl-search + .bcl-summary { flex: none; }
+.bcl-list {
+  max-height: min(48vh, 400px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-content);
+}
+.bcl-row, .bcl-choice { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.bcl-row { padding: 6px 9px; }
+.bcl-row + .bcl-row { border-top: 1px solid var(--border-subtle); }
+.bcl-row[data-selected='true'] { background: var(--selected-face); }
+.bcl-row:focus-within { box-shadow: inset 2px 0 var(--accent); }
+.bcl-choice, .bcl-main { flex: 1; min-width: 0; }
+.bcl-choice input { flex: none; margin: 0; accent-color: var(--accent); }
+.bcl-main, .bcl-password-field { display: grid; justify-items: start; gap: 2px; overflow-wrap: anywhere; }
+.bcl-title { color: var(--text); font-weight: 600; }
+.bcl-meta, .bcl-status { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.bcl-row[data-selected='true'] .bcl-meta { color: var(--text-sub); }
+.bcl-status { max-width: 45%; overflow-wrap: anywhere; }
+p.bcl-status { max-width: none; }
+.bcl-modal .btn[aria-pressed='true'] { background: var(--accent-bg); border-color: var(--border-strong); }
+.bcl-modal .icon-btn[aria-pressed='true'] { background: var(--accent-bg); color: var(--accent-text); }
+.bcl-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px 10px; color: var(--text-sub); }
+.bcl-empty p { margin: 0; }
+.bcl-password-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(140px, .9fr);
+  align-items: start;
+}
+.bcl-password-field { min-width: 0; gap: 4px; }
+.bcl-pw-actions { gap: 4px; }
+.bcl-sensitive { user-select: text; }
+@container (max-width: 510px) {
+  .bcl-password-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .bcl-password-row > .bcl-main { grid-column: 1 / -1; }
+}

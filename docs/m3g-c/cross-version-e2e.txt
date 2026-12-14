@@ -1,0 +1,2 @@
+{"ok":true,"oldToNew":true,"newLock":true,"newDataPreserved":true,"rollbackToOld":true,"dataDir":"<user>\\AppData\\Local\\Temp\\shanshui-m3g-cross-IsmObg"}
+kept data dir: <user>\AppData\Local\Temp\shanshui-m3g-cross-IsmObg

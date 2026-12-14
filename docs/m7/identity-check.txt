@@ -1,0 +1,6 @@
+Before: WebView2 ProfileName = safeProfileName(siteName) -> each site isolated.
+After: OpenIdentity(siteName, tunnelID, url) -> ProfileName = sha1("tunnel:"+tunnelID).
+Same tunnel different sites share cookie jar; different tunnels stay isolated.
+Selftest checks: same tunnel shares cookie=true; same tunnel does not see other tunnel cookie=true; three controllers created.
+Unit TestProfileKeyTunnelIdentity PASS.
+App wiring: OpenBrowserRequest.TunnelID populated from stored site.TunnelID; browserclient sends identity; browserhost control uses it.

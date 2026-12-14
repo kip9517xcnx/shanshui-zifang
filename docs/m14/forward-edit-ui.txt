@@ -1,0 +1,6 @@
+Saved one tunnel with local forward 18080.
+Clicked 添加转发 in tunnel detail: UI showed 18081; backend persisted via tunnel:update-forwards.
+Deleted 18081: UI removed it; 18080 remained.
+Restart with same data: 18080 present, 18081 absent.
+UpdateForwards preserves Auth and Chain; unit test PASS.
+Tray stop-all now calls Manager.Stop for every running tunnel instead of only emitting UI event; tray click not automated.

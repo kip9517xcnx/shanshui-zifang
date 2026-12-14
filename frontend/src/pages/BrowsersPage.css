@@ -1,0 +1,116 @@
+.browser-workspace .desktop-toolbar > .btn-primary {
+  min-inline-size: 104px;
+  justify-content: center;
+}
+.browser-workspace .desktop-toolbar .btn-primary[aria-busy='true'] {
+  opacity: 1;
+  color: var(--text-sub);
+  background: var(--bg-seg);
+  border-color: var(--border);
+  cursor: progress;
+}
+.browser-workspace .loading-spinner { width: 13px; height: 13px; }
+.browser-lookup {
+  position: relative;
+  margin-left: auto;
+  flex: 1 1 184px;
+  max-width: 270px;
+  min-width: 0;
+}
+.browser-lookup .desktop-search { width: 100%; }
+.browser-lookup .desktop-search input { font-size: 12px; }
+.browser-lookup kbd {
+  position: absolute;
+  inset: 50% 7px auto auto;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font: 11px/17px var(--font);
+  pointer-events: none;
+}
+.browser-lookup:focus-within kbd { display: none; }
+.browser-workspace .desktop-list-pane { scroll-padding-top: 34px; }
+.browser-table .browser-route-column { width: 30%; }
+.browser-table .browser-sites-column { width: 92px; }
+.browser-table .browser-window-column { width: 102px; padding-left: 19px; }
+.browser-workspace .browser-table td { height: 43px; }
+.browser-table td:nth-child(2), .browser-table td:nth-child(3) { color: var(--text-sub); }
+.instance-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.instance-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: white;
+  background: var(--text-muted);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px #0001, inset 0 1px #fff3;
+}
+.instance-icon::before { content: attr(data-letter); }
+.browser-workspace .desktop-detail-heading { align-items: center; gap: 10px; }
+.browser-workspace .desktop-detail-heading .instance-icon { width: 32px; height: 32px; border-radius: 7px; font-size: 17px; }
+.browser-identity { min-width: 0; flex: 1; }
+.browser-opening {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 5px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+.browser-opening [role='status'] { color: var(--warning); }
+.browser-workspace .browser-host-key {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 17px;
+  user-select: all;
+}
+.instance-open, .browser-route-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--text-sub);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.instance-open { height: 27px; padding: 0 9px; }
+.instance-open[data-open='true'] { color: var(--success); font-weight: 600; }
+.instance-open:disabled { color: var(--text-muted); cursor: progress; }
+.instance-open:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--bg-content);
+  box-shadow: 0 1px 2px #0001;
+}
+.instance-open:active:not(:disabled) { transform: translateY(1px); }
+.browser-route-link { max-width: 100%; padding: 0; text-align: left; overflow-wrap: anywhere; }
+.browser-route-link svg { flex: none; }
+.browser-route-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.browser-workspace .desktop-site-open { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.browser-workspace .desktop-site-open span { overflow: hidden; text-overflow: ellipsis; }
+.browser-workspace .desktop-site-open small { font: 11px/1.4 var(--font); color: var(--text-muted); flex: none; }
+@media (max-width: 1160px) {
+  .browser-lookup kbd { display: none; }
+  .browser-lookup { flex-basis: 150px; }
+  .browser-workspace .desktop-toolbar .btn-secondary { padding-inline: 7px; }
+  .browser-table .browser-sites-column { width: 77px; }
+  .browser-table .browser-window-column { width: 98px; }
+}

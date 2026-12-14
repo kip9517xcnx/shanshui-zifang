@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate xmlns="http://schemas.microsoft.com/appx/msixpackagingtool/template/2018">
+  <Settings AllowTelemetry="false" GenerateCommandLineFile="false" AllowPromptForPassword="false" />
+  <SaveLocation PackagePath="shanshui.msix" />
+  <Installer Path="shanshui-amd64-installer.exe" Arguments="/S" InstallLocation="C:\Program Files\山水\山水" />
+  <PackageInformation PackageName="com.shanshui.app" PackageDisplayName="山水" PublisherName="CN=山水"
+                      PublisherDisplayName="山水" Version="0.1.0.0">
+    <Applications>
+      <Application Id="com.shanshui.app" DisplayName="山水" ExecutableName="shanshui.exe" />
+    </Applications>
+  </PackageInformation>
+</MsixPackagingToolTemplate>

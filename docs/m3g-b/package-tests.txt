@@ -1,0 +1,4 @@
+ok  	github.com/shanshui/shanshui/internal/portablevault	0.965s
+ok  	github.com/shanshui/shanshui/internal/profile	4.367s
+ok  	github.com/shanshui/shanshui/internal/browserprotocol	0.558s
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	3.616s

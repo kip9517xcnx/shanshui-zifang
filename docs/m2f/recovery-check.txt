@@ -1,0 +1,5 @@
+Wails test mode + CDP backend event (events runtime object=3 method=0):
+1. open-browser "recovery" -> browserhost child pid=51572; log: browserhost started pid=51572
+2. killed child pid=51572; log: browserhost exited: exit status 0xffffffff
+3. open-browser again -> browserhost child pid=53272; log: browserhost started pid=53272
+restarted=True

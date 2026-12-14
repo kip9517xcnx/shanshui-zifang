@@ -1,0 +1,11 @@
+Automation desktop (hidden main window, native tray):
+tray icon created status=stopped handle=a5d0e1f
+tray add/modify failed: <nil>
+tray started pid=40628 hwnd=2112f0
+
+WM_CLOSE sent to main window:
+tray unavailable; main window minimized to taskbar
+process still running (pid 40628)
+
+Meaning: Shell_NotifyIcon is unavailable in this automation session; the close fallback works and the window remains reachable via the taskbar.
+Manual check required on a normal desktop launch for icon/menu/click behavior.

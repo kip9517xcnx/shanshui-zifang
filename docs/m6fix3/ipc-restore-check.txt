@@ -1,0 +1,8 @@
+v0.5.7 normal app, SHANSHUI_DEBUG=1
+first_hwnd found, visible=True
+WM_CLOSE -> main window hidden to tray; process alive
+start second exe same data dir -> second_exited=True
+after_second visible=True; first alive=True
+CDP UI_LEN=707; body contains SSH 隧道
+screenshot docs/mockups/restored-window.png shows normal sidebar/tunnels, no white screen
+app.log: main window hidden to tray / existing instance activation requested

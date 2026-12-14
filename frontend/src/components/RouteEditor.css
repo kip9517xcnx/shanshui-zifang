@@ -1,0 +1,4 @@
+.route-preview .link-button { margin-inline-start: 8px; }
+.route-preview .route-preview-hop { max-inline-size: 100%; }
+.route-preview .route-preview-name, .route-preview .chip { overflow-wrap: anywhere; white-space: normal; min-inline-size: 0; }
+.route-preview .route-preview-number { font-variant-numeric: tabular-nums; }

@@ -1,0 +1,14 @@
+{
+  "name": "山水",
+  "version": "0.5.0",
+  "channel": "portable",
+  "os": "windows",
+  "arch": "amd64",
+  "gitCommit": "5b7f990dd42ec27a7aad77955d493e37f7f421ec",
+  "builtAt": "2026-11-23T12:44:16.4979205Z",
+  "executable": "shanshui.exe",
+  "executableSha256": "9b5b6d42a31e38cd44649c92395fdc442bb93c06181c19de3f01c00c727da4e9",
+  "executableBytes": 12692992,
+  "dataLayout": "data/ next to executable",
+  "webView2": "Evergreen Runtime 157+"
+}

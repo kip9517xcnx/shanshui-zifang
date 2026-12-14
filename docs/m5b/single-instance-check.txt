@@ -1,0 +1,6 @@
+app v0.5.1 test mode; data=.tmp_m5b_single_test
+first_alive=True
+second_exited=True second_code=0
+first_alive_after=True
+app.log: 山水 starting version=0.5.1 data=...
+app.log: fatal: 山水已在运行: 同一个数据目录已经有一个山水实例在运行。

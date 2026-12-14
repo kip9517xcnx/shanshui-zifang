@@ -1,0 +1,24 @@
+?   	github.com/shanshui/shanshui	[no test files]
+?   	github.com/shanshui/shanshui/build/android/scripts/deps	[no test files]
+?   	github.com/shanshui/shanshui/build/ios	[no test files]
+?   	github.com/shanshui/shanshui/build/ios/scripts/deps	[no test files]
+?   	github.com/shanshui/shanshui/cmd/browserhost-spike	[no test files]
+ok  	github.com/shanshui/shanshui/internal/applog	0.750s
+?   	github.com/shanshui/shanshui/internal/browserclient	[no test files]
+ok  	github.com/shanshui/shanshui/internal/browserhost	1.148s
+ok  	github.com/shanshui/shanshui/internal/browserprotocol	0.477s
+?   	github.com/shanshui/shanshui/internal/chain	[no test files]
+?   	github.com/shanshui/shanshui/internal/domain	[no test files]
+?   	github.com/shanshui/shanshui/internal/forward	[no test files]
+ok  	github.com/shanshui/shanshui/internal/platform	0.529s
+ok  	github.com/shanshui/shanshui/internal/portablevault	0.706s
+ok  	github.com/shanshui/shanshui/internal/profile	5.094s
+ok  	github.com/shanshui/shanshui/internal/securestore	0.563s
+?   	github.com/shanshui/shanshui/internal/session	[no test files]
+?   	github.com/shanshui/shanshui/internal/sshclient	[no test files]
+ok  	github.com/shanshui/shanshui/internal/tunnel	9.264s
+ok  	github.com/shanshui/shanshui/internal/tunnelmanager	3.947s
+?   	github.com/shanshui/shanshui/internal/webview2/com	[no test files]
+?   	github.com/shanshui/shanshui/internal/webview2/doublecall	[no test files]
+?   	github.com/shanshui/shanshui/tools/makeportable	[no test files]
+?   	github.com/shanshui/shanshui/tools/remoteexec	[no test files]

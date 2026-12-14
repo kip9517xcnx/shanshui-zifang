@@ -1,0 +1,7 @@
+v0.5.6 normal app, unique data dir
+enum window by PID: hwnd=611192336 visible=True
+SendMessage(WM_CLOSE)
+first_exited=True
+remaining=0
+app.log: main window close requested; quitting
+relaunch: UI text length 707, contains SSH 隧道

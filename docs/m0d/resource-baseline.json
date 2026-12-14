@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-11-23T12:09:45.5301769+08:00",
+  "runs": 3,
+  "exeSha256": "1D3B1F1284F2A99697AE2C3B2856CFB386403D51ADFE7A8CB7B500FF400C042B",
+  "exeBytes": 9972736,
+  "selftestRuns": [
+    {
+      "run": 1,
+      "exitCode": 0,
+      "elapsedSeconds": 12.16,
+      "selftestOK": true,
+      "checks": 9,
+      "orphanWebview2Immediate": 0,
+      "orphanWebview2Settled": 0,
+      "settleMilliseconds": 1.0,
+      "udf": "<project>\\.tmp_resource_baseline\\run1\\udf"
+    },
+    {
+      "run": 2,
+      "exitCode": 0,
+      "elapsedSeconds": 14.73,
+      "selftestOK": true,
+      "checks": 9,
+      "orphanWebview2Immediate": 2,
+      "orphanWebview2Settled": 0,
+      "settleMilliseconds": 555.0,
+      "udf": "<project>\\.tmp_resource_baseline\\run2\\udf"
+    },
+    {
+      "run": 3,
+      "exitCode": 0,
+      "elapsedSeconds": 12.29,
+      "selftestOK": true,
+      "checks": 9,
+      "orphanWebview2Immediate": 5,
+      "orphanWebview2Settled": 0,
+      "settleMilliseconds": 531.0,
+      "udf": "<project>\\.tmp_resource_baseline\\run3\\udf"
+    }
+  ],
+  "remainingBrowserhost": 0,
+  "remainingWebview2": 0,
+  "notes": "Each browserhost selftest opens two off-screen WebView2 windows, then exits."
+}

@@ -1,0 +1,2 @@
+{"ok":true,"badChainRejected":true,"badErrorLogged":true,"goodChainBanner":"SSH-2.0-OpenSSH_9.6p","autoConnectLog":true,"restoredBanner":"SSH-2.0-OpenSSH_9.6p","dataDir":"<user>\\AppData\\Local\\Temp\\shanshui-chain-resilience-eyoVYx"}
+kept data dir: <user>\AppData\Local\Temp\shanshui-chain-resilience-eyoVYx

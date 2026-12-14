@@ -1,0 +1,2 @@
+OPEN { id: 1, event: 'opened', ok: true }
+STATS { id: 2, event: 'stats', ok: true, blocked: 1, lastTarget: 'https://self-signed.badssl.com/', lastReason: '证书错误已阻断' }

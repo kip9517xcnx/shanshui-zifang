@@ -1,0 +1,2 @@
+{"ok":true,"jumpBanner":"SSH-2.0-OpenSSH_9.6p","targetBanner":"SSH-2.0-OpenSSH_9.6p","extraBanner":"SSH-2.0-OpenSSH_9.6p","targetConnected":true,"dataDir":"<user>\\AppData\\Local\\Temp\\shanshui-tunnel-hop-KE4WlF"}
+kept data dir: <user>\AppData\Local\Temp\shanshui-tunnel-hop-KE4WlF

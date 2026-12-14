@@ -1,0 +1,8 @@
+One visible window title: 山水 · 测试网页.
+Child controls: BUTTON 起始页 / 指纹 / 来源IP; toolbar 复制地址/刷新/关闭标签; status 隧道 · 已连接.
+Active tab: ● 来源IP.
+Copy address clipboard: http://127.0.0.1:19090/ip.
+Switch to 指纹: active tab label becomes ● 指纹.
+Close active tab: 指纹 removed, 来源IP remains.
+Stop tunnel: status label changes to 隧道 · 未连接.
+Process exited cleanly via ui:quit.

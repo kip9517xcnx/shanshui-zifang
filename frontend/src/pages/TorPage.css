@@ -1,0 +1,34 @@
+.tor-component {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 16px;
+  color: var(--text-sub);
+  border-bottom: 1px solid var(--border);
+}
+.tor-component > div { display: grid; gap: 3px; }
+.tor-component strong { color: var(--text); font-size: 13px; font-weight: 600; }
+.tor-component span { color: var(--text-muted); font-size: 12px; }
+.tor-list-section { padding-top: 15px; }
+.tor-list-section h2 { margin: 0; padding: 0 14px 10px; font-size: 12px; font-weight: 600; }
+.tor-list-section .desktop-table thead { position: static; }
+.tor-list-section .desktop-table th:nth-child(1) { width: 34%; }
+.tor-list-section .desktop-table th:nth-child(2) { width: 38%; }
+.tor-list-section .tor-saved-table th:nth-child(1) { width: 34%; }
+.tor-list-section .tor-saved-table th:nth-child(2) { width: 66%; }
+.tor-empty { margin: 0; padding: 12px 14px; color: var(--text-muted); font-size: 12px; border-block: 1px solid var(--border-subtle); }
+.tor-route-path { margin: 0; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.tor-detail-error { margin: 0; }
+.tor-circuits { display: grid; gap: 4px; }
+.tor-circuit { border: 1px solid var(--border-subtle); border-radius: 4px; }
+.tor-circuit summary { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; color: var(--text-sub); font-size: 11px; cursor: pointer; }
+.tor-circuit summary span:first-child::before { content: '▸'; margin-right: 5px; color: var(--text-muted); }
+.tor-circuit[open] summary span:first-child::before { content: '▾'; }
+.tor-circuit summary span:last-child { color: var(--text-muted); }
+.tor-circuit > .desktop-muted { padding: 0 8px 8px; }
+.tor-circuit-nodes { display: grid; gap: 9px; margin: 0; padding: 2px 8px 9px; list-style: none; }
+.tor-circuit-nodes li { display: flex; gap: 8px; min-width: 0; font-size: 11px; }
+.tor-circuit-nodes li > span { color: var(--text-muted); }
+.tor-circuit-nodes li > div { min-width: 0; }
+.tor-circuit-nodes strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.tor-circuit-nodes small { display: block; color: var(--text-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }

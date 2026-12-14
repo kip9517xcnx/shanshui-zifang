@@ -1,0 +1,19 @@
+=== RUN   TestNormalizePermissions
+--- PASS: TestNormalizePermissions (0.00s)
+=== RUN   TestSiteKeepLoginModes
+--- PASS: TestSiteKeepLoginModes (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui	1.588s
+=== RUN   TestPrivacyProfileAndPermissions
+    privacy_test.go:54: isolated WebView2 test output:
+        === RUN   TestPrivacyProfileAndPermissions
+        --- PASS: TestPrivacyProfileAndPermissions (25.21s)
+        PASS
+        [1124/081906.340:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1411
+--- PASS: TestPrivacyProfileAndPermissions (25.94s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/browserhost	27.796s
+=== RUN   TestStoreRoundTripEncrypted
+--- PASS: TestStoreRoundTripEncrypted (1.37s)
+PASS
+ok  	github.com/shanshui/shanshui/internal/profile	2.025s

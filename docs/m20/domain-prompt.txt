@@ -1,0 +1,13 @@
+=== RUN   TestPersistDomainAllow
+2026/11/24 07:57:33 domain allowlist updated: tunnel="t1" site="示例" host="b.test"
+2026/11/24 07:57:33 domain allowlist updated: tunnel="t1" site="示例" host="b.test"
+--- PASS: TestPersistDomainAllow (0.43s)
+=== RUN   TestPersistDomainAllowRejectsUnknownSite
+--- PASS: TestPersistDomainAllowRejectsUnknownSite (0.00s)
+PASS
+ok  	github.com/shanshui/shanshui	2.057s
+=== RUN   TestUnknownDomainPromptAllowOnceDenyPermanent
+--- PASS: TestUnknownDomainPromptAllowOnceDenyPermanent (11.55s)
+PASS
+[1124/075745.231:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1411
+ok  	github.com/shanshui/shanshui/internal/browserhost	13.472s
