@@ -8,7 +8,7 @@
 
 共用链路的浏览器使用各自的本机代理和连接会话。停止或关闭一个浏览器时，只处理该实例拥有的连接和资料。网站收到的网络出口、登录账号或用户提交的信息仍能形成关联。
 
-实现与回归见 [browser_hosts.go](../browser_hosts.go)、[browserruntime](../internal/browserruntime/runtime.go)、[独立进程环境](../internal/mullvad/desktop.go) 和 [共用链路验收](../internal/browserclient/standalone_windows_test.go)。
+实现与回归见 [browser_hosts.go](../internal/desktop/browser_hosts.go)、[browserruntime](../internal/browserruntime/runtime.go)、[独立进程环境](../internal/mullvad/desktop.go) 和 [共用链路验收](../internal/browserclient/standalone_windows_test.go)。
 
 ## 外部页面与本机转发
 
@@ -45,7 +45,7 @@ WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览�
 
 检查按配置中的端点地址匹配，并覆盖同地址的重复条目。域名别名、同一服务使用不同地址、同一运营者控制多个节点等关系，需要结合部署信息判断。未知 SSH 主机密钥继续由用户核验。
 
-实现与回归见 [runtime_servers.go](../runtime_servers.go)、[启动编排](../main.go) 和 [路径保护回归](../runtime_servers_test.go)。
+实现与回归见 [runtime_servers.go](../internal/desktop/runtime_servers.go)、[启动编排](../internal/desktop/app.go) 和 [路径保护回归](../internal/desktop/runtime_servers_test.go)。
 
 ## 指纹、时区与页面留白
 
@@ -75,7 +75,7 @@ WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览�
 
 日志已覆盖密码、Token、URL 查询与片段、私钥块的脱敏，同时保留浏览器标识、进程、端口、目录和部分连接状态等诊断元数据。
 
-实现见 [组件管理](../internal/component/manager.go)、[内核完整性](../internal/mullvadruntime/integrity.go)、[配置存储](../internal/profile/store.go)、[标签快照](../internal/browsersession/store.go) 和 [日志导出](../logs_export.go)。
+实现见 [组件管理](../internal/component/manager.go)、[内核完整性](../internal/mullvadruntime/integrity.go)、[配置存储](../internal/profile/store.go)、[标签快照](../internal/browsersession/store.go) 和 [日志导出](../internal/desktop/logs_export.go)。
 
 ## 验证范围
 

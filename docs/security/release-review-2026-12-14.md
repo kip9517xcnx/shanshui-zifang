@@ -22,7 +22,7 @@
 
 路径按配置中的地址匹配。域名别名、同一服务的多个地址及运营者关系需要结合部署信息判断。手动连接、终端、诊断与手动转发使用服务器自身配置的路径。
 
-修复提交为 `d93d86f`、`ef73184`。实现与测试见 [runtime_servers.go](../../runtime_servers.go)、[runtime_servers_test.go](../../runtime_servers_test.go) 和 [main.go](../../main.go)。
+修复提交为 `d93d86f`、`ef73184`。实现与测试见 [runtime_servers.go](../../internal/desktop/runtime_servers.go)、[runtime_servers_test.go](../../internal/desktop/runtime_servers_test.go) 和 [app.go](../../internal/desktop/app.go)。
 
 ### 自选时区与系统浏览器入口提示不足
 
