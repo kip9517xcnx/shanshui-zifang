@@ -8,6 +8,7 @@
   <a href="../../releases/latest"><b>下载 Windows 版</b></a> ·
   <a href="#从源码构建">从源码构建</a> ·
   <a href="docs/privacy.md">隐私说明</a> ·
+  <a href="docs/CHANGELOG.md">更新日志</a> ·
   <a href="https://t.me/+1rai93uBiqQ4M2Qx">Telegram 交流群 ↗</a>
 </p>
 
