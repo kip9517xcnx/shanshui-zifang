@@ -1,7 +1,7 @@
 import { Stream } from '@wailsio/runtime'
 import type { Terminal } from '@xterm/xterm'
 
-// Frame numbers are shared with terminal_window.go.
+// Frame numbers are shared with internal/desktop/terminal_window.go.
 const enum Frame { Input, Resize, Output, Status, Ready, Identity, Ended, Failure }
 export type TerminalPhase = 'connecting' | 'ready' | 'offline' | 'ended'
 export interface SessionStatus { phase: TerminalPhase; text: string }
