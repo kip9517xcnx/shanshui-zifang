@@ -22,7 +22,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 // This test proxy receives the hostname in the SOCKS request. The synthetic

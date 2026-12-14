@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/shanshui/shanshui/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
 )
 
 func main() {

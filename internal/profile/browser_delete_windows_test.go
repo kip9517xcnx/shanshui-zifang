@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 func TestBrowserDeletionRetriesOnlyBlockedProfiles(t *testing.T) {

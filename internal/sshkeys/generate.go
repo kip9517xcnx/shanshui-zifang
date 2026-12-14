@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
 	"golang.org/x/crypto/ssh"
 )
 

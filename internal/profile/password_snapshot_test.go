@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/portablevault"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 func TestPasswordChangeReopensLastCommittedSnapshot(t *testing.T) {

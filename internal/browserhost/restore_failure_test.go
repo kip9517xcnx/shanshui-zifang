@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 func TestFailedRestoreRemainsRetryableAndInSnapshot(t *testing.T) {

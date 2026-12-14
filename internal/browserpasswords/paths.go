@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
 )
 
 // hostDirKey mirrors the browser host directory key. The formula lives in

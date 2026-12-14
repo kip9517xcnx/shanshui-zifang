@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserproxy"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 type mullvadRequest struct {

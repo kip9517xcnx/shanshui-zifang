@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 )
 
 func waitQuiet(ms int) {

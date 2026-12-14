@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

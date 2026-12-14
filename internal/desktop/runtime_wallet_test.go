@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/wallet"
+	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
 )
 
 func TestWalletPlaintextExport(t *testing.T) {

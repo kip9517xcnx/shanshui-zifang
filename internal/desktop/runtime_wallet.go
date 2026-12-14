@@ -9,9 +9,9 @@ import (
 	"sync"
 
 	"github.com/fbsobreira/gotron-sdk/pkg/mnemonic"
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/wallet"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

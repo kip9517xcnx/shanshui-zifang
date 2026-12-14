@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 func TestTunnelSessionDirtyAndCleanRoundTrip(t *testing.T) {

@@ -3,7 +3,7 @@
 package webview2
 
 import (
-	"github.com/shanshui/shanshui/internal/webview2/doublecall"
+	"github.com/shanshuiapi/shanshui-zifang/internal/webview2/doublecall"
 	"golang.org/x/sys/windows"
 	"syscall"
 	"unsafe"

@@ -10,8 +10,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 	"golang.org/x/sys/windows"
 )
 

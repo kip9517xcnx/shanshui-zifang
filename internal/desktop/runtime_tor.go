@@ -3,8 +3,8 @@ package desktop
 import (
 	"sort"
 
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/torruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/torruntime"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

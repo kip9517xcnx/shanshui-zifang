@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 )
 
 // fireScript starts a script without waiting for its completion callback.

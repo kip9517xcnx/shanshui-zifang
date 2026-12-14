@@ -13,8 +13,8 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/wallet"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/w32"
 	"golang.org/x/sys/windows"

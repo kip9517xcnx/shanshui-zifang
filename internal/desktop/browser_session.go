@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/browsersession"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browsersession"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 // updateTunnelSession records tabs left open for the next browser session.

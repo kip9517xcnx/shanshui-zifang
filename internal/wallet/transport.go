@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
 )
 
 // Only the bound route may resolve or dial the destination. A fresh TCP

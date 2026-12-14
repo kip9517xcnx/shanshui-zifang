@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 func TestProfilePathsMatchBrowserHost(t *testing.T) {

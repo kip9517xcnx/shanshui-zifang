@@ -15,7 +15,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 	"golang.org/x/sys/windows"
 )
 

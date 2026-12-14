@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
 )
 
 // TorSOCKSHandshakeTimeout is the negotiation budget for SOCKS connections carried over Tor.

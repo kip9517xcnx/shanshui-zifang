@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
-	"github.com/shanshui/shanshui/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
 )
 
 func TestPersistDomainAllow(t *testing.T) {

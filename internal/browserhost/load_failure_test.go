@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 func TestNavigationRetryKeepsDocumentTargetAndMethod(t *testing.T) {

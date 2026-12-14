@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/wallet"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
 )
 
 // The control run uses the same SSH and wallet code with a forwarding-only Tor stand-in.

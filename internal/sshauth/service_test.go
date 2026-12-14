@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/sshclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshclient"
 	"golang.org/x/crypto/ssh"
 )
 

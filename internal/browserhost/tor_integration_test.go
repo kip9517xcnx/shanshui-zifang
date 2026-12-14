@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserproxy"
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/torruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/torruntime"
 )
 
 func TestHiddenRealMullvadTorOnion(t *testing.T) {

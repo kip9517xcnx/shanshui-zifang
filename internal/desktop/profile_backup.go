@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

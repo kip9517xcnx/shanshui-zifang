@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/httpproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/httpproxy"
 )
 
 // Dialer is a stable facade over a route session. The proxy listener and the

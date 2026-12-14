@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
 	"golang.org/x/sys/windows"
 )
 

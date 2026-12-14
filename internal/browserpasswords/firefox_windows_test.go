@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 func TestNSSRejectsModifiedDependencyBeforeLoading(t *testing.T) {

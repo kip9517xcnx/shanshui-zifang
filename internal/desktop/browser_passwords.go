@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
-	"github.com/shanshui/shanshui/internal/browserpasswords"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
-	"github.com/shanshui/shanshui/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpasswords"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

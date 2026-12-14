@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 	"golang.org/x/crypto/ssh"
 )
 

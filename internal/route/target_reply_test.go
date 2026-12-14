@@ -7,7 +7,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
 	"golang.org/x/crypto/ssh"
 )
 

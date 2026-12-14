@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 // Exercise the shipped tab-strip controls in a private, instrumented Gecko

@@ -4,7 +4,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/sshkeys"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshkeys"
 )
 
 // SSHKeyNames contains explicitly added, generated or renamed key paths.

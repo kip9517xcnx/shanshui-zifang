@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
 )
 
 func (b *standaloneBrowser) updateStatus(status string) {

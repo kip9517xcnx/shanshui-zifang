@@ -3,7 +3,7 @@ package desktop
 import (
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
 )
 
 func TestNormalizePermissions(t *testing.T) {

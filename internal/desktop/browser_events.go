@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

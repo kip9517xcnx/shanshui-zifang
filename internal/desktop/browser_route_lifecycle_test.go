@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
-	"github.com/shanshui/shanshui/internal/browserruntime"
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 func TestBrowserIOOnlyWaitsForItsOwnInstance(t *testing.T) {

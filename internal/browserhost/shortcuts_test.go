@@ -12,7 +12,7 @@ import (
 	"time"
 	"unsafe"
 
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 )
 
 func TestBrowserShortcuts(t *testing.T) {

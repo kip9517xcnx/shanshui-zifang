@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/domain"
-	"github.com/shanshui/shanshui/internal/sshauth"
-	"github.com/shanshui/shanshui/internal/sshclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshauth"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshclient"
 )
 
 type HopResult struct {

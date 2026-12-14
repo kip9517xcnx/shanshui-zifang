@@ -10,7 +10,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 )
 
 func TestWalletKDFUpgradeOnUnlockAndPayment(t *testing.T) {

@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserproxy"
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 type webRTCEgressReport struct {

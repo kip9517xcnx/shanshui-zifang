@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/httpproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/httpproxy"
 )
 
 const testTimeout = 5 * time.Second

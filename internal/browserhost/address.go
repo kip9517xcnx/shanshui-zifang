@@ -9,7 +9,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
 	"golang.org/x/sys/windows"
 )
 

@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 // BookmarkURLKey is the per-browser duplicate key. An empty result is not a web URL.

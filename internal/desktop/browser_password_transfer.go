@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/browserclient"
-	"github.com/shanshui/shanshui/internal/browserpasswords"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
-	"github.com/shanshui/shanshui/internal/passwordcsv"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpasswords"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/passwordcsv"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"golang.org/x/sys/windows"
 )

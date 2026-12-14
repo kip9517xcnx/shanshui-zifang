@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 type Options struct {

@@ -19,6 +19,36 @@ export const AppEnv = "app:env";
 export const AppOpenDataDir = "app:open-data-dir";
 
 /**
+ * Name of the custom event "browser:runtime-cancel".
+ */
+export const BrowserRuntimeCancel = "browser:runtime-cancel";
+
+/**
+ * Name of the custom event "browser:runtime-prepare".
+ */
+export const BrowserRuntimePrepare = "browser:runtime-prepare";
+
+/**
+ * Name of the custom event "browser:runtime-progress".
+ */
+export const BrowserRuntimeProgress = "browser:runtime-progress";
+
+/**
+ * Name of the custom event "browser:runtime-status".
+ */
+export const BrowserRuntimeStatus = "browser:runtime-status";
+
+/**
+ * Name of the custom event "browser:runtime-status-request".
+ */
+export const BrowserRuntimeStatusRequest = "browser:runtime-status-request";
+
+/**
+ * Name of the custom event "browser:tray-open".
+ */
+export const BrowserTrayOpen = "browser:tray-open";
+
+/**
  * Name of the custom event "logs:export-request".
  */
 export const LogsExportRequest = "logs:export-request";
@@ -87,6 +117,36 @@ export const SiteListRequest = "site:list-request";
  * Name of the custom event "site:save".
  */
 export const SiteSave = "site:save";
+
+/**
+ * Name of the custom event "tor:runtime-cancel".
+ */
+export const TorRuntimeCancel = "tor:runtime-cancel";
+
+/**
+ * Name of the custom event "tor:runtime-prepare".
+ */
+export const TorRuntimePrepare = "tor:runtime-prepare";
+
+/**
+ * Name of the custom event "tor:runtime-progress".
+ */
+export const TorRuntimeProgress = "tor:runtime-progress";
+
+/**
+ * Name of the custom event "tor:runtime-status".
+ */
+export const TorRuntimeStatus = "tor:runtime-status";
+
+/**
+ * Name of the custom event "tor:runtime-status-request".
+ */
+export const TorRuntimeStatusRequest = "tor:runtime-status-request";
+
+/**
+ * Name of the custom event "tor:tray-action".
+ */
+export const TorTrayAction = "tor:tray-action";
 
 /**
  * Name of the custom event "ui:ready".

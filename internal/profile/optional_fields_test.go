@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 // The M45 optional fields must survive a save/reopen cycle, and reading an

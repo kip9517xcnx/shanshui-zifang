@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 	"golang.org/x/sys/windows"
 )
 

@@ -8,10 +8,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/forwardgroup"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/forwardgroup"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 func TestServersWithDirectDownstreamPaths(t *testing.T) {

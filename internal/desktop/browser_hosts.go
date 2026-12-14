@@ -10,15 +10,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
-	"github.com/shanshui/shanshui/internal/browseridentity"
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/browsersession"
-	"github.com/shanshui/shanshui/internal/mullvad"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browsersession"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 // Each slot belongs to a browser ID even when two browsers use the same route.

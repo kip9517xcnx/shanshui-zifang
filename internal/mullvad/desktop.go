@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 type desktopHello struct {

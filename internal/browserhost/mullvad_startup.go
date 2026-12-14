@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 var startMullvad = mullvad.Start

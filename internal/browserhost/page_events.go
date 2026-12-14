@@ -3,7 +3,7 @@
 package browserhost
 
 import (
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 	"golang.org/x/sys/windows"
 )
 

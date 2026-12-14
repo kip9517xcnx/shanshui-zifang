@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/browserproxy"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 // RunStandaloneCommand is the browser-only command line used by both Windows

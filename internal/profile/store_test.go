@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/portablevault"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 func TestStoreRoundTripEncrypted(t *testing.T) {

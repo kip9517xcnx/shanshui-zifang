@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/mullvad"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/sshkeys"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshkeys"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

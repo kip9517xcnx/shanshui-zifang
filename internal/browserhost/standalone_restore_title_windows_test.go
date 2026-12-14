@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 // Restore a tab whose preset name identifies an earlier site. Check the

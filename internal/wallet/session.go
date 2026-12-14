@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 	qrcode "github.com/skip2/go-qrcode"
 )
 

@@ -6,7 +6,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/webview2/doublecall"
+	"github.com/shanshuiapi/shanshui-zifang/internal/webview2/doublecall"
 	"golang.org/x/sys/windows"
 )
 

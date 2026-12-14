@@ -14,8 +14,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 )
 
 type Account struct {

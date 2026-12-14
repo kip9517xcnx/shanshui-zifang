@@ -20,8 +20,8 @@ import (
 	"unsafe"
 
 	"github.com/coder/websocket"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/httpproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/httpproxy"
 	"golang.org/x/sys/windows"
 )
 

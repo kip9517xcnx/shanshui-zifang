@@ -3,7 +3,7 @@ package wallet
 import (
 	"log"
 
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 )
 
 // Keep the authenticated file and its journal usable until the replacement is on disk.

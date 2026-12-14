@@ -14,9 +14,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/browsercache"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browsercache"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 //go:embed desktop/*

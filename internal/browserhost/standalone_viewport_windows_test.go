@@ -16,7 +16,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 // The document reports its own protected dimensions through loopback HTTP.

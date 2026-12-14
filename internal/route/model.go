@@ -5,7 +5,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
 )
 
 const (

@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/servermetrics"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/servermetrics"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"golang.org/x/crypto/ssh"
 )

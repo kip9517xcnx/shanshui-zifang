@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 // Measuring in the first inline script and in a newly created worker catches

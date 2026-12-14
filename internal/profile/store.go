@@ -15,10 +15,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/portablevault"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 	"golang.org/x/crypto/pbkdf2"
 )
 

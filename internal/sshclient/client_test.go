@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
 	"golang.org/x/crypto/ssh"
 )
 

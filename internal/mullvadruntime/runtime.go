@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/shanshui/shanshui/internal/component"
+	"github.com/shanshuiapi/shanshui-zifang/internal/component"
 )
 
 //go:embed release.json

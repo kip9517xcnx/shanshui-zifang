@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/cavaliergopher/grab/v3"
-	"github.com/shanshui/shanshui/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
 )
 
 type Package struct {

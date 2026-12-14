@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 func TestDesktopCacheUpgradeAndReuse(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/passwordcsv"
+	"github.com/shanshuiapi/shanshui-zifang/internal/passwordcsv"
 )
 
 type passwordTransferFixture struct {

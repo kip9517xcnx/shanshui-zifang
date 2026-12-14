@@ -9,8 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/shanshui/shanshui/internal/browserhost"
-	"github.com/shanshui/shanshui/internal/platform"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserhost"
+	"github.com/shanshuiapi/shanshui-zifang/internal/platform"
 )
 
 func main() {

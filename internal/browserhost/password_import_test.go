@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserpasswords"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpasswords"
 )
 
 func TestInteractiveMullvadPasswordImport(t *testing.T) {

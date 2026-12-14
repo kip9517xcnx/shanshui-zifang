@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/browsercache"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browsercache"
 )
 
 var browserExecutableMu sync.Mutex
@@ -74,6 +74,9 @@ func ensureBrowserExecutable(executable string) (string, error) {
 
 func isControllerCopy(f *os.File, digest string) bool {
 	info, err := buildinfo.Read(f)
-	return err == nil && info.Path == "github.com/shanshui/shanshui" &&
+	// Accept the previous module identity when reclaiming verified controllers
+	// created before the repository rename.
+	return err == nil && (info.Path == "github.com/shanshuiapi/shanshui-zifang" ||
+		info.Path == "github.com/shanshui/shanshui") &&
 		info.Main.Path == info.Path && browsercache.Matches(f, digest)
 }

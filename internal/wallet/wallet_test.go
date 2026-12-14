@@ -22,7 +22,7 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/fbsobreira/gotron-sdk/pkg/address"
 	"github.com/fbsobreira/gotron-sdk/pkg/proto/core"
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 	"google.golang.org/protobuf/proto"
 )
 

@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/domain"
-	"github.com/shanshui/shanshui/internal/forward"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/forward"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 type SessionProvider interface {

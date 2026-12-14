@@ -14,7 +14,7 @@ adapter; it is not a public API of this project.
 Local modifications:
 
 1. Replaced the internal `doublecall` import path with
-   `github.com/shanshui/shanshui/internal/webview2/doublecall`.
+   `github.com/shanshuiapi/shanshui-zifang/internal/webview2/doublecall`.
 2. Fixed `HWND` argument passing in
    `ICoreWebView2Environment.CreateCoreWebView2Controller` and
    `ICoreWebView2Environment10.CreateCoreWebView2ControllerWithOptions` /

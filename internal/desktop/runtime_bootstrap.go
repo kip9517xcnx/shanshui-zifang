@@ -6,14 +6,14 @@ import (
 	"log"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserruntime"
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/forwardgroup"
-	"github.com/shanshui/shanshui/internal/mullvad"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/sshauth"
-	"github.com/shanshui/shanshui/internal/torruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/forwardgroup"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshauth"
+	"github.com/shanshuiapi/shanshui-zifang/internal/torruntime"
 )
 
 // initRouteRuntime runs the one-time route migration and builds the new

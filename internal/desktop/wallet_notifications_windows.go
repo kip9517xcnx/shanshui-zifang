@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"unicode/utf16"
 
-	"github.com/shanshui/shanshui/internal/wallet"
+	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/w32"
 )

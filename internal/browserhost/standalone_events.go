@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 type standaloneMessage struct {

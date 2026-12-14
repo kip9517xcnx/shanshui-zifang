@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/domain"
-	"github.com/shanshui/shanshui/internal/sshauth"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshauth"
 	"golang.org/x/crypto/ssh"
 )
 

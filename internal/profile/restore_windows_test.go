@@ -10,9 +10,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
-	"github.com/shanshui/shanshui/internal/portablevault"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 func TestLegacyProfileRestoreRoundTrip(t *testing.T) {

@@ -5,7 +5,7 @@ package browserhost
 import (
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 const closeFrameTimer = 0x5352

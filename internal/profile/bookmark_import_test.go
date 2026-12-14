@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 func TestBookmarkURLKey(t *testing.T) {

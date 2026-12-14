@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 func TestStandaloneLocalHomeSelection(t *testing.T) {

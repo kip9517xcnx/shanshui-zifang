@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 )
 
 // TestPreparedRuntime uses the same window handshake and tab bindings as site

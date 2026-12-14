@@ -1,11 +1,11 @@
 package desktop
 
 import (
-	"github.com/shanshui/shanshui/internal/component"
-	"github.com/shanshui/shanshui/internal/mullvad"
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
-	"github.com/shanshui/shanshui/internal/route"
-	"github.com/shanshui/shanshui/internal/torruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/component"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/torruntime"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

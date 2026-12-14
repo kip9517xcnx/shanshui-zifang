@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/domain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/domain"
 )
 
 // Traffic accumulates bytes for one tunnel across forwarders and reconnects.

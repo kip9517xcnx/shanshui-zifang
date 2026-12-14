@@ -11,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/shanshui/shanshui/internal/component"
+	"github.com/shanshuiapi/shanshui-zifang/internal/component"
 )
 
 const BundleVersion = "16.0.3"

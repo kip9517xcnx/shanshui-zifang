@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserpasswords"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpasswords"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 // Covers the adapter's real entry point and the regressions that a WebView2

@@ -9,8 +9,8 @@ import (
 	"os"
 	"slices"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 // The full address and grants stay in the controller. Only the trusted Home

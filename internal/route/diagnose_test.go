@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/sshauth"
-	"github.com/shanshui/shanshui/internal/sshclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshauth"
+	"github.com/shanshuiapi/shanshui-zifang/internal/sshclient"
 )
 
 func TestServerDraftUsesUnsavedAddressAndKeepsSnapshot(t *testing.T) {

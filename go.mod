@@ -1,4 +1,4 @@
-module github.com/shanshui/shanshui
+module github.com/shanshuiapi/shanshui-zifang
 
 go 1.26.0
 

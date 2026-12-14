@@ -3,7 +3,7 @@ package main
 import (
 	"embed"
 
-	"github.com/shanshui/shanshui/internal/desktop"
+	"github.com/shanshuiapi/shanshui-zifang/internal/desktop"
 )
 
 //go:embed all:frontend/dist

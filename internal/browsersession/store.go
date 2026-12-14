@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 const schemaVersion = 2

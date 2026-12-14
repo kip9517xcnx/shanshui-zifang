@@ -8,13 +8,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserclient"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserclient"
 )
 
 func TestGeneratedBrowserExecutableRole(t *testing.T) {
@@ -114,6 +115,51 @@ func TestBrowserExecutableUpgradePreservesPreviousVersion(t *testing.T) {
 	got, err := os.ReadFile(previous)
 	if current == previous || err != nil || !bytes.Equal(got, oldData) {
 		t.Fatalf("previous controller changed during upgrade, current=%q previous=%q data=%q err=%v", current, previous, got, err)
+	}
+}
+
+func TestControllerCopyModuleIdentities(t *testing.T) {
+	for _, fixture := range []struct {
+		name       string
+		modulePath string
+		accepted   bool
+	}{
+		{"current", "github.com/shanshuiapi/shanshui-zifang", true},
+		{"legacy", "github.com/shanshui/shanshui", true},
+		{"unrelated", "example.com/unrelated", false},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			directory := t.TempDir()
+			if err := os.WriteFile(filepath.Join(directory, "go.mod"), []byte("module "+fixture.modulePath+"\n\ngo 1.26.0\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(directory, "main.go"), []byte("package main\n\nfunc main() {}\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			executable := filepath.Join(directory, "controller.exe")
+			command := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", executable, ".")
+			command.Dir = directory
+			command.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=")
+			if output, err := command.CombinedOutput(); err != nil {
+				t.Fatalf("build controller fixture: %v\n%s", err, output)
+			}
+			data, err := os.ReadFile(executable)
+			if err != nil {
+				t.Fatal(err)
+			}
+			digest := fmt.Sprintf("%x", sha256.Sum256(data))
+			for _, candidate := range []string{digest, strings.Repeat("0", sha256.Size*2)} {
+				file, err := os.Open(executable)
+				if err != nil {
+					t.Fatal(err)
+				}
+				accepted := isControllerCopy(file, candidate)
+				file.Close()
+				if want := fixture.accepted && candidate == digest; accepted != want {
+					t.Errorf("controller identity %q with digest %q accepted = %t, want %t", fixture.modulePath, candidate, accepted, want)
+				}
+			}
+		})
 	}
 }
 

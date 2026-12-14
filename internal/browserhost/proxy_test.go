@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/httpproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/httpproxy"
 )
 
 func startRoutingProxy(t *testing.T, target string) string {

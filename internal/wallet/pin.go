@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 )
 
 const pinLimit = 5

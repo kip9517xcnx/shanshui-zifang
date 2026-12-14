@@ -7,13 +7,22 @@ import type { Events } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import type * as main$0 from "../../../../shanshui/shanshui/models.js";
+import type * as component$0 from "../../../../shanshuiapi/shanshui-zifang/internal/component/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as desktop$0 from "../../../../shanshuiapi/shanshui-zifang/internal/desktop/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
-            "app:env": main$0.AppEnv;
+            "app:env": desktop$0.AppEnv;
             "app:open-data-dir": { [_ in string]?: any } | null;
+            "browser:runtime-cancel": { [_ in string]?: any } | null;
+            "browser:runtime-prepare": { [_ in string]?: any } | null;
+            "browser:runtime-progress": component$0.Progress;
+            "browser:runtime-status": { [_ in string]?: any } | null;
+            "browser:runtime-status-request": { [_ in string]?: any } | null;
+            "browser:tray-open": { [_ in string]?: any } | null;
             "logs:export-request": { [_ in string]?: any } | null;
             "logs:list-request": { [_ in string]?: any } | null;
             "portable:change-password": { [_ in string]?: any } | null;
@@ -22,12 +31,18 @@ declare module "@wailsio/runtime" {
             "portable:recover": { [_ in string]?: any } | null;
             "portable:status-request": { [_ in string]?: any } | null;
             "profile:backups-request": { [_ in string]?: any } | null;
-            "profile:restore-backup": main$0.RestoreProfileRequest;
+            "profile:restore-backup": desktop$0.RestoreProfileRequest;
             "settings:request": { [_ in string]?: any } | null;
-            "settings:save": main$0.AppSettings;
-            "site:delete": main$0.SiteDeleteRequest;
+            "settings:save": desktop$0.AppSettings;
+            "site:delete": desktop$0.SiteDeleteRequest;
             "site:list-request": { [_ in string]?: any } | null;
-            "site:save": main$0.SiteSaveRequest;
+            "site:save": desktop$0.SiteSaveRequest;
+            "tor:runtime-cancel": { [_ in string]?: any } | null;
+            "tor:runtime-prepare": { [_ in string]?: any } | null;
+            "tor:runtime-progress": component$0.Progress;
+            "tor:runtime-status": { [_ in string]?: any } | null;
+            "tor:runtime-status-request": { [_ in string]?: any } | null;
+            "tor:tray-action": { [_ in string]?: any } | null;
             "ui:ready": { [_ in string]?: any } | null;
             "vault:unlock": { [_ in string]?: any } | null;
         }

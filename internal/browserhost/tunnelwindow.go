@@ -10,10 +10,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/browserpolicy"
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/platform"
-	com "github.com/shanshui/shanshui/internal/webview2/com"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserpolicy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/platform"
+	com "github.com/shanshuiapi/shanshui-zifang/internal/webview2/com"
 )
 
 const (

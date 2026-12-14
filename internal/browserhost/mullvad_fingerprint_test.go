@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/chain"
-	"github.com/shanshui/shanshui/internal/httpproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/chain"
+	"github.com/shanshuiapi/shanshui-zifang/internal/httpproxy"
 )
 
 // Opt-in external acceptance test. Run on an isolated Windows desktop with a

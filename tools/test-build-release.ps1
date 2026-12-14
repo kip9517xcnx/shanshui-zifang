@@ -41,7 +41,7 @@ try {
     try {
         $expectedEntries = @($firstZip.Entries.FullName | Sort-Object)
         $sourceLicense = Join-Path $root 'LICENSE'
-        if (![IO.File]::ReadAllText($sourceLicense).Contains('https://github.com/kip9517xcnx/shanshui-zifang')) {
+        if (![IO.File]::ReadAllText($sourceLicense).Contains('https://github.com/shanshuiapi/shanshui-zifang')) {
             throw 'Project license is missing the original repository URL'
         }
         $licenseEntry = $firstZip.GetEntry('LICENSE')

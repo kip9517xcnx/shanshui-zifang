@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/component"
+	"github.com/shanshuiapi/shanshui-zifang/internal/component"
 )
 
 func TestPinnedBundleUsesOfficialArchive(t *testing.T) {

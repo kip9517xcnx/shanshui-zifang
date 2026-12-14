@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/platform"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/platform"
 )
 
 func TestMullvadNativeViewport(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/shanshui/shanshui/internal/mullvadruntime"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvadruntime"
 	"golang.org/x/sys/windows"
 )
 

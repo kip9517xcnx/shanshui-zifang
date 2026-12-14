@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/shanshui/shanshui/internal/browseridentity"
-	"github.com/shanshui/shanshui/internal/browserproxy"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browseridentity"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserproxy"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 const DefaultDeadProxy = "127.0.0.1:1"

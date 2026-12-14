@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/shanshui/shanshui/internal/securestore"
+	"github.com/shanshuiapi/shanshui-zifang/internal/securestore"
 )
 
 var errUnsupportedFormat = errors.New("unsupported WebView2 password encryption format")

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
 )
 
 func waitSessionChoice(t *testing.T, choices <-chan SessionChoice) SessionChoice {

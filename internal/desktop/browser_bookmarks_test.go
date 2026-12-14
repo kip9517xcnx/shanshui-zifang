@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/bookmarkhtml"
-	"github.com/shanshui/shanshui/internal/profile"
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/bookmarkhtml"
+	"github.com/shanshuiapi/shanshui-zifang/internal/profile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 func TestBookmarkReselectionPreservesOrReplacesPreview(t *testing.T) {

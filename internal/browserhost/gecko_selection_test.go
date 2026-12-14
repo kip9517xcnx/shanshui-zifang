@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 func TestGeckoKeyboardNeighborsFollowGlobalTabOrder(t *testing.T) {

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/browserprotocol"
-	"github.com/shanshui/shanshui/internal/mullvad"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserprotocol"
+	"github.com/shanshuiapi/shanshui-zifang/internal/mullvad"
 )
 
 func TestStandaloneCommandRejectsMissingInstance(t *testing.T) {

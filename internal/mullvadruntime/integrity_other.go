@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/shanshui/shanshui/internal/atomicfile"
+	"github.com/shanshuiapi/shanshui-zifang/internal/atomicfile"
 )
 
 func openPinned(path string, directory bool) (*os.File, error) {

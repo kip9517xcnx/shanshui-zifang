@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shanshui/shanshui/internal/portablevault"
+	"github.com/shanshuiapi/shanshui-zifang/internal/portablevault"
 )
 
 func TestTransactionExplorerLinks(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/shanshui/shanshui/internal/route"
+	"github.com/shanshuiapi/shanshui-zifang/internal/route"
 )
 
 const routeSchemaVersion = 1

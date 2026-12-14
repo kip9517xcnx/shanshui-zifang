@@ -7,7 +7,7 @@ package main
 import (
 	"os"
 
-	"github.com/shanshui/shanshui/internal/browserhost"
+	"github.com/shanshuiapi/shanshui-zifang/internal/browserhost"
 )
 
 func main() {
