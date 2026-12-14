@@ -123,6 +123,9 @@ func (d *desktopApp) refreshRouteRuntime() {
 			log.Printf("forward rules refresh: %v", err)
 		}
 	}
+	if d.uiReady {
+		d.startAutoConnect()
+	}
 }
 
 func (d *desktopApp) emitRuntimeLists() {

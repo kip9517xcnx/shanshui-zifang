@@ -366,12 +366,10 @@ func (d *desktopApp) serverCandidate(m map[string]any, existing route.Server, ha
 	port := intValue(m["port"])
 	user := strings.TrimSpace(stringValue(m["user"]))
 	upstream := stringValue(m["upstreamRouteId"])
-	autoConnect := true
-	if hasExisting {
-		autoConnect = existing.AutoConnectEnabled()
-	}
+	autoConnect := existing.AutoConnect
 	if raw, ok := m["autoConnect"]; ok {
-		autoConnect = boolValue(raw)
+		enabled := boolValue(raw)
+		autoConnect = &enabled
 	}
 	if name == "" {
 		name = host
@@ -379,7 +377,7 @@ func (d *desktopApp) serverCandidate(m map[string]any, existing route.Server, ha
 	server := route.Server{
 		ID: id, Name: name, Host: host, Port: port, User: user,
 		AuthType: authType, Password: password, KeyPath: keyPath, KeyPassphrase: keyPassphrase,
-		UpstreamRouteID: upstream, AutoConnect: autoConnectPtr(autoConnect),
+		UpstreamRouteID: upstream, AutoConnect: autoConnect,
 	}
 	if raw, ok := m["port"].(float64); ok && raw != float64(port) {
 		return route.Server{}, fmt.Errorf("端口必须是整数")
@@ -512,6 +510,7 @@ func (d *desktopApp) onServerHostKeyConfirm(event *application.CustomEvent) {
 		return
 	}
 	d.clearHostKeyPending(address)
+	d.startAutoConnect()
 	if d.app != nil {
 		d.app.Event.Emit("server:hostkey-resolved", map[string]any{"address": address, "accepted": true})
 	}
@@ -906,12 +905,20 @@ func (d *desktopApp) setForwardRunning(id string, start bool) error {
 	if d.forwards == nil {
 		return fmt.Errorf("转发运行时尚未初始化")
 	}
+	d.autoStartMu.Lock()
 	var err error
 	if start {
 		err = d.forwards.Start(id)
 	} else {
 		err = d.forwards.Stop(id)
 	}
+	if err == nil {
+		if d.autoStarted == nil {
+			d.autoStarted = map[string]bool{}
+		}
+		d.autoStarted["forward:"+id] = true
+	}
+	d.autoStartMu.Unlock()
 	d.refreshForwardBrowserPolicies()
 	d.emitRuntimeLists()
 	if start && err == nil {

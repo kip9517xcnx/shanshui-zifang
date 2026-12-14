@@ -110,7 +110,7 @@ export function ForwardDialog({ forward, servers, routes, onClose, onSave }: For
         </label>
         <label className="field checkbox-field">
           <input type="checkbox" checked={autoStart} onChange={(event) => setAutoStart(event.target.checked)} />
-          <span>应用启动时自动运行（会直连链路下游时跳过）</span>
+          <span>应用启动时自动运行（继承服务器的入口链和连接确认）</span>
         </label>
       </div>
 

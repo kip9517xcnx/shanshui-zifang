@@ -34,6 +34,7 @@ const statusText: Record<string, string> = {
   waiting: '等待确认',
   failed: '连接失败',
   idle: '闲置',
+  blocked: '自动连接受阻',
   stopped: '已停止',
 }
 

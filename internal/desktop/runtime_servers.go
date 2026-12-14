@@ -142,9 +142,9 @@ func (d *desktopApp) serverPathTrusted(serverID string) bool {
 }
 
 // serversWithDirectDownstreamPaths identifies automatic sessions whose first
-// connection would contact an endpoint used behind another hop. Include server
-// entry chains as well as saved routes. Entries with the same endpoint address
-// share the check. A manual connection keeps its configured path.
+// implicit direct connection would contact an endpoint used behind another
+// hop. Explicit entry routes and saved automatic choices keep their selected
+// paths. Legacy aliases sharing an endpoint retain the same check.
 func serversWithDirectDownstreamPaths(snapshot route.Snapshot) map[string]bool {
 	downstream := map[string]bool{}
 	record := func(host string, port int) {
@@ -183,32 +183,50 @@ func serversWithDirectDownstreamPaths(snapshot route.Snapshot) map[string]bool {
 	}
 	blocked := map[string]bool{}
 	for id, hops := range serverPaths {
-		if downstream[strings.ToLower(hops[0].Address)] {
+		server, _ := snapshot.Server(id)
+		// An entry route or an explicitly saved automatic connection chooses
+		// this server's path. Keep the guard for legacy implicit direct paths.
+		if server.UpstreamRouteID == "" && server.AutoConnect == nil && downstream[strings.ToLower(hops[0].Address)] {
 			blocked[id] = true
 		}
 	}
 	return blocked
 }
 
-func (d *desktopApp) startAutoConnectServers(blocked map[string]bool) {
-	if d.store == nil {
-		return
+func (d *desktopApp) serverAutoConnectReason(server route.Server, blocked map[string]bool) string {
+	if blocked[server.ID] {
+		return "旧配置的自动直连已暂停：此地址也用于链路下游。请确认入口链后重新保存自动连接选项。"
 	}
+	if _, _, err := route.ExpandServer(server.ID, d.routeSnapshot()); err != nil {
+		return "自动连接等待配置修正：" + err.Error()
+	}
+	if !d.serverPathTrusted(server.ID) {
+		return "自动连接等待主机密钥信任，请先手动连接并核验指纹。"
+	}
+	return ""
+}
+
+// Called while autoStartMu is held. A started task belongs to its session's
+// retry loop. Only tasks that have not started are reconsidered after edits.
+func (d *desktopApp) startAutoConnectServers(blocked map[string]bool) {
 	for _, server := range d.store.Servers() {
-		if !server.AutoConnectEnabled() {
+		key := d.serverSessionKey(server.ID)
+		if !server.AutoConnectEnabled() || d.autoStarted[key] || d.serverStoppedFlag(server.ID) {
 			continue
 		}
-		if blocked[server.ID] {
-			log.Printf("server auto-connect skipped (%s): direct path reaches a downstream endpoint", server.ID)
+		if _, exists := d.serverOwnStatus(server.ID); exists {
+			d.autoStarted[key] = true
 			continue
 		}
-		if !d.serverPathTrusted(server.ID) {
-			log.Printf("server auto-connect skipped (%s): host key not trusted", server.ID)
+		if reason := d.serverAutoConnectReason(server, blocked); reason != "" {
+			log.Printf("server auto-connect skipped (%s): %s", server.ID, reason)
 			continue
 		}
 		if err := d.startServer(server.ID); err != nil {
 			log.Printf("server auto-connect %s: %v", server.ID, err)
+			continue
 		}
+		d.autoStarted[key] = true
 	}
 }
 
@@ -226,16 +244,6 @@ func (d *desktopApp) stopAllServers() {
 	}
 	d.serverCtlMu.Unlock()
 	d.emitServerList()
-}
-
-// autoConnectPtr stores only the non-default value, so a server that keeps the
-// default leaves the persisted JSON unchanged.
-func autoConnectPtr(enabled bool) *bool {
-	if enabled {
-		return nil
-	}
-	disabled := false
-	return &disabled
 }
 
 func (d *desktopApp) onServerConnect(event *application.CustomEvent) {

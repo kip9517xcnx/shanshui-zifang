@@ -46,8 +46,9 @@ type Server struct {
 	KeyPassphrase   string `json:"keyPassphrase,omitempty"`
 	UpstreamRouteID string `json:"upstreamRouteId,omitempty"`
 	// AutoConnect controls whether the app connects this server when it starts.
-	// A missing value means enabled, so servers saved before the field existed
-	// keep the default and old builds ignore the key. A manual stop is never
+	// A missing value keeps the legacy enabled default. An explicit value is
+	// retained so the manager can distinguish a saved connection choice from
+	// implicit direct access to a downstream endpoint. A manual stop is never
 	// persisted.
 	AutoConnect    *bool  `json:"autoConnect,omitempty"`
 	LegacyTunnelID string `json:"legacyTunnelId,omitempty"`

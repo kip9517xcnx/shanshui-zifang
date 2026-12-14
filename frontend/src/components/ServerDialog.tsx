@@ -174,7 +174,7 @@ export function ServerDialog({ server, routes, onClose, onSave, onTest }: Server
         </label>
         <label className="field checkbox-field form-grid-full">
           <input type="checkbox" checked={autoConnect} onChange={(event) => setAutoConnect(event.target.checked)} />
-          <span>启动时自动连接（主机密钥未信任或会直连链路下游时跳过）</span>
+          <span>启动时自动连接（按所选入口链；主机密钥需已信任）</span>
         </label>
       </div>
 

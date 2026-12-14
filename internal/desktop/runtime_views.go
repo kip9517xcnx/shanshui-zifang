@@ -117,6 +117,7 @@ func (d *desktopApp) serverViews() []ServerView {
 	if d.store == nil {
 		return nil
 	}
+	blocked := serversWithDirectDownstreamPaths(d.routeSnapshot())
 	out := make([]ServerView, 0)
 	for _, server := range d.store.Servers() {
 		status, errText, active, connectedAt, hasConnected := d.serverRuntimeStatus(server.ID)
@@ -134,6 +135,10 @@ func (d *desktopApp) serverViews() []ServerView {
 		} else if d.serverStoppedFlag(server.ID) {
 			status = "stopped"
 			errText = ""
+		} else if status == "idle" && d.settings.AutoConnectOnLaunch && server.AutoConnectEnabled() {
+			if reason := d.serverAutoConnectReason(server, blocked); reason != "" {
+				status, errText = "blocked", reason
+			}
 		}
 		if status != "connected" {
 			connectedAt = 0
@@ -219,9 +224,15 @@ func (d *desktopApp) forwardViews() []ForwardView {
 			names[server.ID] = server.Name
 		}
 	}
+	blocked := serversWithDirectDownstreamPaths(d.routeSnapshot())
 	statuses := d.forwards.Statuses()
 	out := make([]ForwardView, 0, len(statuses))
 	for _, status := range statuses {
+		if !status.Running && status.Error == "" && status.AutoStart && d.settings.AutoConnectOnLaunch && !d.serverStoppedFlag(status.ServerID) {
+			if server, ok := d.findServer(status.ServerID); ok {
+				status.Error = d.serverAutoConnectReason(server, blocked)
+			}
+		}
 		out = append(out, ForwardView{ForwardStatus: status, ServerName: names[status.ServerID]})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })

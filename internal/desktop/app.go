@@ -189,7 +189,8 @@ type desktopApp struct {
 	uiReady           bool
 	logMu             sync.Mutex
 	logHistory        []LogEvent
-	autoStartOnce     sync.Once
+	autoStartMu       sync.Mutex
+	autoStarted       map[string]bool
 	logPath           string
 	settings          profile.Settings
 	routeManager      *route.Manager
@@ -547,9 +548,19 @@ func Run(assets fs.FS, trayIcon []byte, version string) {
 
 func (d *desktopApp) stopAllTunnels() {
 	d.wallet.disconnect()
+	d.autoStartMu.Lock()
 	if d.forwards != nil {
 		d.forwards.StopAll()
 	}
+	if d.store != nil {
+		if d.autoStarted == nil {
+			d.autoStarted = map[string]bool{}
+		}
+		for _, rule := range d.store.ForwardRules() {
+			d.autoStarted["forward:"+rule.ID] = true
+		}
+	}
+	d.autoStartMu.Unlock()
 	d.closeAllBrowserHosts()
 	d.stopAllServers()
 	if d.app != nil {
@@ -861,6 +872,7 @@ func (d *desktopApp) onSettingsSave(event *application.CustomEvent) {
 		}
 	}
 	d.applyBrowserTheme()
+	d.startAutoConnect()
 	if d.app != nil {
 		d.app.Event.Emit("settings:data", d.settingsView())
 		d.app.Event.Emit("settings:saved", map[string]any{"requestId": req.RequestID, "message": message, "warning": warning})
@@ -916,36 +928,39 @@ func parseAppSettings(data any) (AppSettings, bool) {
 }
 
 func (d *desktopApp) startAutoConnect() {
-	if d.store == nil || d.portableLocked {
+	if d.store == nil || d.routeManager == nil || d.portableLocked || !d.settings.AutoConnectOnLaunch {
 		return
 	}
-	d.autoStartOnce.Do(func() {
-		if !d.settings.AutoConnectOnLaunch {
-			log.Printf("auto-connect disabled")
-			return
+	d.autoStartMu.Lock()
+	if d.autoStarted == nil {
+		d.autoStarted = map[string]bool{}
+	}
+	blocked := serversWithDirectDownstreamPaths(d.routeSnapshot())
+	d.startAutoConnectServers(blocked)
+	if d.forwards == nil {
+		d.autoStartMu.Unlock()
+		return
+	}
+	for _, rule := range d.store.ForwardRules() {
+		key := "forward:" + rule.ID
+		if !rule.AutoStart || d.autoStarted[key] || d.serverStoppedFlag(rule.ServerID) {
+			continue
 		}
-		blocked := serversWithDirectDownstreamPaths(d.routeSnapshot())
-		d.startAutoConnectServers(blocked)
-		if d.forwards == nil {
-			return
+		server, ok := d.findServer(rule.ServerID)
+		if !ok || d.serverAutoConnectReason(server, blocked) != "" {
+			continue
 		}
-		for _, rule := range d.store.ForwardRules() {
-			if !rule.AutoStart {
-				continue
-			}
-			if blocked[rule.ServerID] {
-				log.Printf("forward auto-start skipped (%s): direct path reaches a downstream endpoint", rule.ID)
-				continue
-			}
-			if err := d.forwards.Start(rule.ID); err != nil {
-				err = fmt.Errorf("转发 %s 自动启动失败：%w", rule.ID, err)
-				log.Printf("forward auto-start: %v", err)
-				d.emitRuntimeError("forward:error", "", err.Error())
-			}
+		if err := d.forwards.Start(rule.ID); err != nil {
+			err = fmt.Errorf("转发 %s 自动启动失败：%w", rule.ID, err)
+			log.Printf("forward auto-start: %v", err)
+			d.emitRuntimeError("forward:error", "", err.Error())
+			continue
 		}
-		d.refreshForwardBrowserPolicies()
-		d.emitRuntimeLists()
-	})
+		d.autoStarted[key] = true
+	}
+	d.autoStartMu.Unlock()
+	d.refreshForwardBrowserPolicies()
+	d.emitRuntimeLists()
 }
 
 func (d *desktopApp) siteViews() []SiteView {
