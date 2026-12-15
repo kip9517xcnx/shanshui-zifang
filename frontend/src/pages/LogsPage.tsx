@@ -91,7 +91,7 @@ export function LogsPage({ logs, loading = false, onExport, onRefresh }: LogsPag
           </label>
           <span className="desktop-toolbar-divider" aria-hidden="true" />
           <button className="btn btn-secondary btn-small" onClick={onRefresh}><Icon name="refresh" size={13} />刷新</button>
-          <button className="btn btn-secondary btn-small" onClick={onExport} title={logDescription}><Icon name="external" size={13} />导出</button>
+          <button className="btn btn-secondary btn-small" onClick={onExport} title="导出时替换已知配置身份、常见网络地址和本机路径，保留错误类型与对象关联。"><Icon name="external" size={13} />脱敏导出</button>
         </>
       )}
       details={selected ? (

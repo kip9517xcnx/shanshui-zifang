@@ -402,21 +402,33 @@ func TestCorruptCachedPackageCanRetry(t *testing.T) {
 func TestParallelDownloadUsesConfiguredConnections(t *testing.T) {
 	payload := bytes.Repeat([]byte("parallel-package"), 1<<20)
 	sum := sha256.Sum256(payload)
-	var active, peak atomic.Int32
 	var requests atomic.Int32
+	started := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests.Add(1)
-		current := active.Add(1)
-		defer active.Add(-1)
-		for previous := peak.Load(); current > previous; previous = peak.Load() {
-			if peak.CompareAndSwap(previous, current) {
-				break
+		start, end := 0, len(payload)-1
+		if value := r.Header.Get("Range"); value != "bytes=0-" {
+			if count, err := fmt.Sscanf(value, "bytes=%d-%d", &start, &end); err != nil || count != 2 || start < 0 || end < start || end >= len(payload) {
+				t.Errorf("unexpected download range %q", value)
+				w.WriteHeader(http.StatusBadRequest)
+				return
 			}
 		}
 		w.Header().Set("ETag", `"parallel-v1"`)
-		// Keep each response active long enough to observe overlapping ranges.
-		time.Sleep(120 * time.Millisecond)
-		http.ServeContent(w, r, "package.exe", time.Unix(1700000000, 0), bytes.NewReader(payload))
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(payload)))
+		w.Header().Set("Content-Length", fmt.Sprint(end-start+1))
+		w.WriteHeader(http.StatusPartialContent)
+		w.(http.Flusher).Flush()
+		// Hold all initial bodies until four requests arrive. A fixed sleep
+		// counts canceled handlers unwinding while a worker starts a new range.
+		if requests.Add(1) == 4 {
+			close(started)
+		}
+		select {
+		case <-started:
+		case <-r.Context().Done():
+			return
+		}
+		_, _ = w.Write(payload[start : end+1])
 	}))
 	defer server.Close()
 	manager := fixtureManager(filepath.Join(t.TempDir(), "Browser"), nil)
@@ -429,18 +441,19 @@ func TestParallelDownloadUsesConfiguredConnections(t *testing.T) {
 	}
 	manager.connections = 4
 	manager.release.URL, manager.release.SHA256, manager.release.Bytes = server.URL, hex.EncodeToString(sum[:]), int64(len(payload))
-	if err := manager.download(context.Background(), manager.archivePath()); err != nil {
-		t.Fatal(err)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	if err := manager.download(ctx, manager.archivePath()); err != nil {
+		t.Fatalf("download with four concurrent requests failed after %d arrivals: %v", requests.Load(), err)
 	}
-	if peak.Load() != 4 {
-		t.Fatalf("peak concurrent requests=%d total=%d", peak.Load(), requests.Load())
+	if requests.Load() < 4 {
+		t.Fatalf("concurrent requests=%d, want at least four", requests.Load())
 	}
 	data, err := os.ReadFile(manager.archivePath())
 	if err != nil || !bytes.Equal(data, payload) {
 		t.Fatalf("parallel result differs, err=%v", err)
 	}
 }
-
 func TestResumeInterruptedDirectorySwitch(t *testing.T) {
 	for _, candidate := range []string{"Browser", "previous", "incomplete"} {
 		t.Run(candidate, func(t *testing.T) {

@@ -41,7 +41,7 @@ func (d *desktopApp) onLogsExport(_ *application.CustomEvent) {
 		return
 	}
 	outPath := filepath.Join(filepath.Dir(d.logPath), "export-"+time.Now().Format("20060102-150405.000000000")+".log")
-	if err := atomicfile.Create(outPath, []byte(redactLogText(string(raw)))); err != nil {
+	if err := atomicfile.Create(outPath, []byte(d.redactExportLogText(string(raw)))); err != nil {
 		d.emitLogsExportError("写入日志失败：" + err.Error())
 		return
 	}
