@@ -16,7 +16,7 @@
 
 本机转发使用明确允许的本机 origin。Gecko 对回环地址使用本机连接，应用核对允许的 origin。内置本机浏览器和外部浏览器分别应用相应的访问策略。
 
-WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览器同时设置 `media.peerconnection.ice.proxy_only`。固定 Mullvad 16.0.4 的受控回归中，站点授权后两次 ICE offer 各观察六秒，没有受控 STUN 直连 UDP、ICE 候选或测试目标的原生解析。UDP 与 DNS 观察均使用独立阳性对照。具体条件与覆盖范围记录在[本次发行审查](security/release-review-2026-12-14.md)。
+WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览器同时设置 `media.peerconnection.ice.proxy_only`。在 Windows 上使用固定 Mullvad 16.0.4 的独立浏览器入口时，隔离回归为当前每个处于 Up 状态且有可用本机地址的非回环适配器分别选择一个 IPv4 和一个非链路本地 IPv6 地址，并在其本地地址运行受控 STUN 观察器。探针直连阳性对照能收到请求并返回反射候选。浏览器默认拒绝、站点授权、断链和恢复阶段的页面 ICE 均未产生候选，也没有向这些 IPv4、IPv6 探针发包。受控页面和 STUN 主机名未出现在 Gecko 原生解析日志中，DNS 阳性对照成功。停止链路后，既有 HTTPS 请求被关闭，新页面请求失败，恢复链路后请求重新经代理建立。测试只观测受控本机目标和 Gecko 原生解析日志。
 
 实现见 [Gecko 配置](../internal/mullvad/session.go)、[代理闸门](../internal/browserproxy/route_gate.go)、[本机访问策略](../internal/browserhost/standalone_navigation.go)。
 
@@ -53,7 +53,11 @@ WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览�
 
 独立窗口保留 Mullvad 的固定尺寸档位和页面四周留白，以减少网页尺寸的差异。默认使用 UTC。
 
-自选时区会启用 `privacy.fingerprintingProtection` 和 `+AllTargets,-JSDateTimeUTC`，关闭 `privacy.resistFingerprinting`，并为页面的 browsing context 设置时区覆盖。程序会重新挂接尺寸留白。自选时区改变了指纹保护配置，页面、Worker、Canvas 和 WebGL 等全部表面的等价性仍需专项核验。
+自选时区会启用 `privacy.fingerprintingProtection` 和 `+AllTargets,-JSDateTimeUTC`，关闭 `privacy.resistFingerprinting`，并为页面的 browsing context 设置时区覆盖。程序会重新挂接尺寸留白。
+
+固定 Mullvad 16.0.4 的隔离测试检查默认值及纽约、悉尼、上海时区。页面、同源与跨源 iframe、Dedicated Worker 和 inline SharedWorker 都通过冬夏日期的 UTC 偏移、`Intl`、`Date` 本地时间及时间字符串检查。Canvas 重复读回仍被扰动，硬件并行度仅记录粗档位并核对它与默认页面一致。WebGL 回归只接受禁用、通用渲染器或屏蔽类别，本次隔离桌面中的实测结果均为禁用。
+
+网络加载的 SharedWorker 请求在无绑定页面的链路策略下被阻止。ServiceWorker API 在此次固定内核测试中不可用。两者没有时区读数。可启用 WebGL 时的渲染器表现、更多本地日期格式及时间区名称仍待核验。测试见[独立浏览器时区专项](../internal/browserhost/standalone_timezone_windows_test.go)。完整指纹等价性仍未验证。
 
 山水自定义了界面、进程启动与运行环境，现有实测结果按相应入口解释。指纹保护效果也依赖相同配置的用户规模、网站观察面和用户行为。
 
@@ -83,6 +87,15 @@ WebRTC 默认阻止，可按站点授权。授权会增加页面能力，浏览�
 
 ## 验证范围
 
-验收按源码检查、本地模拟网络、真实 Gecko 和公网环境分别记录。每项结论只覆盖报告列明的版本、配置和测试条件。完整 Windows 多网卡 DNS / UDP 抓包、更多真实 SSH / SOCKS5 / Tor 组合，以及自选时区的完整指纹核验仍在待完成范围内。
+验收按源码检查、本地模拟网络、真实 Gecko 和公网环境分别记录。此次真实 Gecko 验收使用 Mullvad 16.0.4 和独立资料，覆盖本机单网卡的 IPv4、IPv6 STUN 阳性对照、默认拒绝、授权、断链和恢复，以及多浏览器共用链路的断线隔离。
 
-最新结果见[发行前审查](security/release-review-2026-12-14.md)。
+STUN 地址是绑定到网卡本机地址的合成目标，Windows 可以在本机内交付这些数据包。此次环境只有一张联网网卡，PktMon 驱动拒绝当前用户启动。测试没有观察多个物理网卡上的实际路由，也没有做系统层的 DNS 或 UDP 抓包。Gecko resolver 日志仅说明浏览器解析器观察到的目标。
+
+自选时区验收覆盖默认、纽约、悉尼和上海模式下的页面、同源与跨源 iframe、Dedicated Worker、inline SharedWorker、日期与 Canvas 检查。WebGL 在此次环境中均为禁用。外部 SharedWorker 和 ServiceWorker 没有时区读数。
+
+后续专项继续优先验证以下范围。
+
+- 在多张同时联网的物理网卡和具备系统抓包权限的环境，记录各接口的 DNS、UDP，覆盖默认拒绝、授权、断链、恢复及浏览器实例切换，并与代理和受控端点日志核对。真实 SSH / SOCKS5 / Tor 组合也需要对应链路环境验收。
+- 补齐外部 SharedWorker、ServiceWorker、可启用 WebGL 时的指纹表现，以及其余日期格式和时间区名称，核对默认模式与自选时区的差异。
+
+历史发行审查见[2026-12-14 发行前审查](security/release-review-2026-12-14.md)。本次隐私回归的覆盖边界见本节。

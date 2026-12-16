@@ -5,7 +5,6 @@ package browserhost
 import (
 	"context"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -15,7 +14,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -27,16 +25,19 @@ import (
 )
 
 type webRTCEgressReport struct {
-	Server, State, Error, Config string
-	Offer                        bool
-	Candidates                   []string
+	Phase          string
+	OfflineBlocked bool
+	Results        []struct {
+		Error      string
+		Configured bool
+		Offer      bool
+		Reflexive  bool
+		Candidates int
+	}
 }
 
-// Exercise ICE gathering in the shipped standalone Gecko path after granting
-// WebRTC. STUN targets use this machine only, with no public STUN service.
-// Native resolver logs cover resolution attempts, including cached/local names.
-// A disposable automation control permits direct ICE and probes native DNS so
-// a dead UDP fixture or disabled logger cannot make the privacy check pass.
+// One real document exercises permission changes and a full route interruption.
+// Keep the browser's direct-ICE positive control in a separate, disposable profile.
 func TestStandaloneGeckoWebRTCProxyOnlyEgress(t *testing.T) {
 	dir := os.Getenv("SHANSHUI_STANDALONE_TEST_RUNTIME")
 	if dir == "" {
@@ -47,107 +48,72 @@ func TestStandaloneGeckoWebRTCProxyOnlyEgress(t *testing.T) {
 	t.Setenv("SHANSHUI_MULLVAD_DIR", dir)
 	t.Setenv("SHANSHUI_BROWSERHOST_FAIL_CLOSED", "")
 
-	addresses, err := net.InterfaceAddrs()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var probeIP net.IP
-	for _, address := range addresses {
-		if ip, ok := address.(*net.IPNet); ok && ip.IP.To4() != nil && !ip.IP.IsLoopback() && !ip.IP.IsUnspecified() {
-			probeIP = ip.IP.To4()
-			break
-		}
-	}
-	if probeIP == nil {
-		t.Skip("requires a non-loopback IPv4 address for the controlled STUN observation")
-	}
-	stun, err := net.ListenUDP("udp4", &net.UDPAddr{IP: probeIP})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var packets atomic.Int64
-	stunStopped := make(chan struct{})
-	go func() {
-		defer close(stunStopped)
-		buf := make([]byte, 2048)
-		for {
-			n, peer, err := stun.ReadFromUDP(buf)
-			if err != nil {
-				return
-			}
-			packets.Add(1)
-			if n < 20 || binary.BigEndian.Uint16(buf[:2]) != 1 || binary.BigEndian.Uint32(buf[4:8]) != 0x2112a442 {
-				continue
-			}
-			response := make([]byte, 32)
-			copy(response, buf[:20])
-			binary.BigEndian.PutUint16(response[:2], 0x0101)
-			binary.BigEndian.PutUint16(response[2:4], 12)
-			binary.BigEndian.PutUint16(response[20:22], 0x0020)
-			binary.BigEndian.PutUint16(response[22:24], 8)
-			response[25] = 1
-			binary.BigEndian.PutUint16(response[26:28], uint16(peer.Port)^0x2112)
-			binary.BigEndian.PutUint32(response[28:32], binary.BigEndian.Uint32(peer.IP.To4())^0x2112a442)
-			_, _ = stun.WriteToUDP(response, peer)
-		}
-	}()
-	defer func() { _ = stun.Close(); <-stunStopped }()
-
+	probes := startLocalSTUNProbes(t)
 	const host = "rtc-egress-fixture.test"
 	const stunHost = "rtc-stun-fixture.test"
-	port := stun.LocalAddr().(*net.UDPAddr).Port
-	servers := []string{fmt.Sprintf("stun:%s:%d", probeIP.String(), port), fmt.Sprintf("stun:%s:%d", stunHost, port)}
+	var servers []string
+	interfaces := make(map[int]bool)
+	for _, probe := range probes {
+		interfaces[probe.ifIndex] = true
+		servers = append(servers, probe.url)
+	}
+	servers = append(servers, fmt.Sprintf("stun:%s:%d", stunHost, probes[0].port))
+	t.Logf("local STUN observers: %d interfaces, %d address-family targets", len(interfaces), len(probes))
+	encoded, err := json.Marshal(servers)
+	if err != nil {
+		t.Fatal(err)
+	}
 	reports := make(chan webRTCEgressReport, 8)
-	var resolverControl atomic.Int64
+	granted := make(chan struct{})
+	streamOpened := make(chan struct{}, 1)
+	var resolverControl, offlineHits atomic.Int64
 	origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		if r.URL.Path == "/resolver-control" {
+		switch r.URL.Path {
+		case "/resolver-control":
 			resolverControl.Add(1)
 			io.WriteString(w, "<!doctype html><title>Resolver observation control</title>")
-			return
-		}
-		if r.URL.Path == "/report" {
+		case "/offline":
+			offlineHits.Add(1)
+			w.WriteHeader(http.StatusNoContent)
+		case "/await-disconnect":
+			select {
+			case streamOpened <- struct{}{}:
+			case <-r.Context().Done():
+				return
+			}
+			<-r.Context().Done()
+		case "/report":
 			var report webRTCEgressReport
-			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&report); err != nil {
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32768)).Decode(&report); err != nil {
 				http.Error(w, "invalid ICE report", http.StatusBadRequest)
 				return
 			}
 			select {
 			case reports <- report:
-			default:
+			case <-r.Context().Done():
+				return
+			}
+			if report.Phase == "default" {
+				select {
+				case <-granted:
+				case <-r.Context().Done():
+					return
+				}
 			}
 			w.WriteHeader(http.StatusNoContent)
-			return
+		case "/protected", "/control":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			fmt.Fprintf(w, webRTCEgressPage, encoded)
+		default:
+			http.NotFound(w, r)
 		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		encoded, _ := json.Marshal(servers)
-		fmt.Fprintf(w, `<!doctype html><title>WebRTC egress fixture</title><script>
-(async () => {
-  for (const server of %s) {
-    const report = {server, offer: false, state: '', candidates: [], error: ''};
-    let pc;
-    try {
-      pc = new RTCPeerConnection({iceServers: [{urls: server}]});
-      report.config = JSON.stringify(pc.getConfiguration());
-      pc.onicecandidate = event => { if (event.candidate) report.candidates.push(event.candidate.candidate); };
-      pc.createDataChannel('controlled-egress');
-      await pc.setLocalDescription(await pc.createOffer());
-      report.offer = pc.localDescription?.type === 'offer' && pc.localDescription.sdp.includes('a=ice-ufrag:');
-      // A proxy-only session without TURN can remain in the initial ICE state.
-      // Observe the full interval in either state before closing the peer.
-      await new Promise(resolve => setTimeout(resolve, 6000));
-      report.state = pc.iceGatheringState;
-    } catch (error) { report.error = error.name + ': ' + error.message; }
-    finally { pc?.close(); }
-    await fetch('/report', {method: 'POST', body: JSON.stringify(report)});
-  }
-})();</script>`, encoded)
 	}))
 	defer origin.Close()
 	var proxied atomic.Int64
 	proxy, err := browserproxy.StartWithOptions(chain.DialerFunc(func(ctx context.Context, network, address string) (net.Conn, error) {
 		if address != host+":443" {
-			return nil, fmt.Errorf("unknown controlled destination %q", address)
+			return nil, fmt.Errorf("destination outside the test fixture")
 		}
 		proxied.Add(1)
 		return (&net.Dialer{}).DialContext(ctx, "tcp", origin.Listener.Addr().String())
@@ -160,7 +126,6 @@ func TestStandaloneGeckoWebRTCProxyOnlyEgress(t *testing.T) {
 	t.Setenv("SHANSHUI_BROWSERHOST_PROXY", proxy.Addr())
 
 	local := httptest.NewServer(origin.Config.Handler)
-
 	defer local.Close()
 	localURL := strings.Replace(local.URL, "127.0.0.1", "localhost", 1)
 	root := t.TempDir()
@@ -171,42 +136,103 @@ func TestStandaloneGeckoWebRTCProxyOnlyEgress(t *testing.T) {
 	if err := b.engine.enableMullvad("shanshui-browser.exe", root); err != nil {
 		t.Fatal(err)
 	}
+	b.routeGate, err = browserproxy.NewRouteGate(b.engine.mullvadProxyAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.routeGate.Close()
+	b.engine.mullvadProxyAddr = b.routeGate.Addr()
 	defer b.releaseProfiles()
 	if _, err := b.command(controlCommand{Identity: b.id, Cmd: "tunnel-open", Status: "connected", AllowExternal: true, AllowHosts: []string{host}, LocalOrigins: []string{localURL}}); err != nil {
 		t.Fatal(err)
 	}
 	base := "https://" + host
-	if err := b.openTab("WebRTC proxy egress", base+"/protected", PageOptions{KeepLogin: true, SiteID: "rtc-egress", PermissionOrigin: base, AllowWebRTC: true}, false); err != nil {
+	if err := b.openTab("WebRTC proxy egress", base+"/protected", PageOptions{KeepLogin: true, SiteID: "rtc-egress", PermissionOrigin: base}, false); err != nil {
 		t.Fatal(err)
 	}
-	var protected []webRTCEgressReport
-	if err := pumpUntil(func() bool {
-		if err := b.poll(); err != nil {
-			t.Fatal(err)
-		}
-		select {
-		case report := <-reports:
-			protected = append(protected, report)
-		default:
-		}
-		return len(protected) == len(servers)
-	}, 35*time.Second); err != nil {
-		t.Fatalf("protected ICE reports %v: %v", protected, err)
-	}
-	for i, report := range protected {
-		if report.Server != servers[i] || !report.Offer || (report.State != "new" && report.State != "complete" && report.State != "gathering") || report.Error != "" || !strings.Contains(report.Config, servers[i]) || len(report.Candidates) != 0 {
-			t.Fatalf("proxy-only ICE gathering: %+v", report)
+	wait := func(label string, done func() bool) {
+		t.Helper()
+		if err := pumpUntil(func() bool {
+			if err := b.poll(); err != nil {
+				t.Fatal(err)
+			}
+			return done()
+		}, 35*time.Second); err != nil {
+			t.Fatalf("%s: %v", label, err)
 		}
 	}
-	if proxied.Load() == 0 || packets.Load() != 0 {
-		t.Fatalf("protected proxy dials=%d direct STUN packets=%d", proxied.Load(), packets.Load())
+	readPhase := func(phase string) webRTCEgressReport {
+		t.Helper()
+		wait(phase, func() bool { return len(reports) > 0 })
+		report := <-reports
+		if report.Phase != phase || len(report.Results) != len(servers) {
+			t.Fatalf("expected %s for %d targets, got %s for %d", phase, len(servers), report.Phase, len(report.Results))
+		}
+		for i, result := range report.Results {
+			if phase == "default" {
+				if result.Error != "NotAllowedError" || result.Offer || result.Candidates != 0 {
+					t.Fatalf("default policy, target %d: %+v", i, result)
+				}
+				continue
+			}
+			if !result.Offer || !result.Configured || result.Error != "" || (phase != "control" && result.Candidates != 0) {
+				t.Fatalf("%s ICE target %d: %+v", phase, i, result)
+			}
+		}
+		return report
+	}
+	checkProtected := func(phase string) {
+		t.Helper()
+		for i, probe := range probes {
+			if n := probe.packets.Load(); n != 0 {
+				t.Fatalf("%s: %s target %d saw %d direct packets", phase, probe.family, i, n)
+			}
+		}
+		if offlineHits.Load() != 0 {
+			t.Fatal("offline request reached the test server")
+		}
+		t.Logf("%s: zero direct STUN packets on %d local targets", phase, len(probes))
+	}
+	readPhase("default")
+	checkProtected("default")
+	if _, err := b.command(controlCommand{Identity: b.id, Cmd: "tab-permissions", SiteID: "rtc-egress", PermissionOrigin: base, AllowWebRTC: true}); err != nil {
+		t.Fatal(err)
+	}
+	close(granted)
+	readPhase("granted")
+	checkProtected("granted")
+	wait("pending HTTPS stream", func() bool { return len(streamOpened) > 0 && !b.active.loading })
+	before := proxied.Load()
+	if before == 0 {
+		t.Fatal("test page did not use the proxy")
+	}
+	if _, err := b.command(controlCommand{Identity: b.id, Cmd: "tunnel-status", Status: "stopped"}); err != nil {
+		t.Fatal(err)
+	}
+	// The document cannot send its offline results over the closed route. Wait for
+	// an in-page title change before reconnecting, then collect the buffered report.
+	wait("offline ICE complete", func() bool { return b.active.title == "offline-complete" })
+	checkProtected("offline")
+	if proxied.Load() != before {
+		t.Fatal("offline browser opened a new proxy connection")
+	}
+	if _, err := b.command(controlCommand{Identity: b.id, Cmd: "tunnel-status", Status: "connected"}); err != nil {
+		t.Fatal(err)
+	}
+	if !readPhase("offline").OfflineBlocked {
+		t.Fatal("the disconnected page could still fetch")
+	}
+	readPhase("reconnected")
+	checkProtected("reconnected")
+	if proxied.Load() <= before {
+		t.Fatal("the page did not reconnect via the proxy")
 	}
 	// localDomains maps the STUN name to localhost inside Gecko. Check both
 	// names before the explicit localhost logging control can contaminate it.
 	gatheringLog := readWebRTCDNSLog(t, logPath)
 	for _, name := range []string{host, stunHost, "localhost"} {
 		if webRTCLocalResolution(gatheringLog, name) {
-			t.Fatalf("proxy-only ICE gathering resolved %s locally:\n%s", name, gatheringLog)
+			t.Fatalf("proxy-only ICE gathering resolved %s locally", name)
 		}
 	}
 	if err := b.openTab("Resolver observation control", localURL+"/resolver-control", PageOptions{KeepLogin: true}, false); err != nil {
@@ -223,23 +249,13 @@ func TestStandaloneGeckoWebRTCProxyOnlyEgress(t *testing.T) {
 	b.releaseProfiles()
 	protectedLog := readWebRTCDNSLog(t, logPath)
 	if !webRTCLocalResolution(protectedLog, "localhost") {
-		t.Fatalf("native resolver logger did not observe the localhost control: %s", protectedLog)
+		t.Fatal("native resolver logger did not observe the localhost control")
 	}
-	if webRTCLocalResolution(protectedLog, stunHost) || webRTCLocalResolution(protectedLog, host) || packets.Load() != 0 {
-		t.Fatalf("proxy-only gathering used local resolution or UDP: STUN=%d\n%s", packets.Load(), protectedLog)
+	if webRTCLocalResolution(protectedLog, stunHost) || webRTCLocalResolution(protectedLog, host) {
+		t.Fatal("protected page or STUN target was resolved locally")
 	}
-	var resolverTargets []string
-	for _, line := range strings.Split(protectedLog, "\n") {
-		if _, target, ok := strings.Cut(line, "Resolving host ["); ok {
-			target, _, _ = strings.Cut(target, "]")
-			if !slices.Contains(resolverTargets, target) {
-				resolverTargets = append(resolverTargets, target)
-			}
-		}
-	}
-	slices.Sort(resolverTargets)
-	t.Logf("protected native resolver targets: %v", resolverTargets)
-	t.Logf("standalone WebRTC granted: %d ICE offers observed for six seconds each, no candidates, zero direct STUN packets, no local resolution of page/STUN hosts; proxy dials=%d", len(protected), proxied.Load())
+	checkProtected("browser closed")
+	t.Logf("protected DNS observation passed, proxy connections=%d", proxied.Load())
 
 	// Change only disposable automation preferences for the observation control.
 	// Loopback ICE and localDomains are also present in the protected profile.
@@ -274,25 +290,22 @@ return Object.fromEntries([
 `, nil, &controlPrefs); err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("direct ICE control preferences: %v", controlPrefs)
+	if !controlPrefs["media.peerconnection.enabled"] || controlPrefs["media.peerconnection.ice.proxy_only"] {
+		t.Fatal("direct ICE control preferences were not applied")
+	}
 	if err := control.Navigate(ctx, control.ActiveContext(), base+"/control", false); err != nil {
 		t.Fatal(err)
 	}
-	var observed []webRTCEgressReport
-	if err := pumpUntil(func() bool {
-		select {
-		case report := <-reports:
-			observed = append(observed, report)
-		default:
+	observed := readPhase("control")
+	for i, probe := range probes {
+		result := observed.Results[i]
+		t.Logf("direct ICE control target %d (%s): binding requests=%d, reflexive=%t", i, probe.family, probe.requests.Load(), result.Reflexive)
+		if probe.requests.Load() == 0 || !result.Reflexive {
+			t.Errorf("direct ICE control did not validate %s target %d", probe.family, i)
 		}
-		return len(observed) == len(servers) && packets.Load() > 0
-	}, 35*time.Second); err != nil {
-		t.Fatalf("direct ICE observation control failed: reports=%+v STUN packets=%d\n%s", observed, packets.Load(), readWebRTCDNSLog(t, controlLog))
 	}
-	for i, report := range observed {
-		if report.Server != servers[i] || !report.Offer || report.Error != "" || !strings.Contains(report.Config, servers[i]) || len(report.Candidates) == 0 {
-			t.Fatalf("direct ICE observation control: %+v", report)
-		}
+	if !observed.Results[len(probes)].Reflexive {
+		t.Log("hostname STUN target did not produce a reflexive candidate; hostname coverage uses separate DNS observation")
 	}
 	if err := control.Chrome(ctx, `
 const dns = Cc['@mozilla.org/network/dns-service;1'].getService(Ci.nsIDNSService);
@@ -309,15 +322,58 @@ return new Promise((resolve, reject) => {
 `, []any{stunHost}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(observed[0].Candidates, func(candidate string) bool { return strings.Contains(candidate, " typ srflx") }) {
-		t.Fatalf("controlled STUN response did not produce a server-reflexive candidate: %+v", observed[0])
-	}
 	control.Close()
 	if !webRTCLocalResolution(readWebRTCDNSLog(t, controlLog), stunHost) {
 		t.Fatal("native DNS observation control did not record the controlled hostname")
 	}
-	t.Logf("disposable direct-ICE control observed STUN packets=%d; separate native DNS control recorded %s", packets.Load(), stunHost)
+	t.Log("separate native DNS control passed")
 }
+
+// Return counts instead of addresses, candidates or the host's SDP. The test
+// closes every peer before it reports and never exchanges SDP with a remote peer.
+const webRTCEgressPage = `<!doctype html><title>WebRTC egress fixture</title><script>
+const servers = %s;
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function observe(server) {
+  const result = { candidates: 0 };
+  let pc;
+  try {
+    pc = new RTCPeerConnection({iceServers: [{urls: server}]});
+    result.configured = JSON.stringify(pc.getConfiguration().iceServers).includes(server);
+    pc.onicecandidate = event => {
+      if (!event.candidate) return;
+      result.candidates++;
+      if (event.candidate.candidate.includes(' typ srflx')) result.reflexive = true;
+    };
+    pc.createDataChannel('controlled-egress');
+    await pc.setLocalDescription(await pc.createOffer());
+    result.offer = pc.localDescription?.type === 'offer' && pc.localDescription.sdp.includes('a=ice-ufrag:');
+    await delay(6000);
+  } catch (error) { result.error = error.name; }
+  finally { pc?.close(); }
+  return result;
+}
+async function report(phase, offlineBlocked) {
+  const results = await Promise.all(servers.map(observe));
+  const body = JSON.stringify({phase, results, offlineBlocked});
+  if (phase === 'offline') document.title = 'offline-complete';
+  for (;;) {
+    try { await fetch('/report', {method:'POST', body}); return; }
+    catch (error) {
+      if (phase !== 'offline') throw error;
+      await delay(250);
+    }
+  }
+}
+(async () => {
+  if (location.pathname === '/control') return report('control');
+  await report('default');
+  await report('granted');
+  try { await fetch('/await-disconnect'); return; } catch {}
+  const blocked = await fetch('/offline').then(() => false, () => true);
+  await report('offline', blocked);
+  await report('reconnected');
+})();</script>`
 
 func writeWebRTCEgressProfile(t *testing.T, profile, logPath, stunHost, host string, origin *httptest.Server) {
 	t.Helper()
