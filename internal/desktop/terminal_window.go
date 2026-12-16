@@ -32,6 +32,12 @@ const (
 	terminalFailure
 )
 
+type terminalStream interface {
+	Context() context.Context
+	Send([]byte) error
+	Receive() ([]byte, error)
+}
+
 func (d *desktopApp) registerTerminal(app *application.App) {
 	app.Event.On("terminal:open", d.onTerminalOpen)
 	app.HandleStream("ssh-terminal", d.runTerminal)
@@ -106,7 +112,7 @@ func (d *desktopApp) runTerminal(stream *application.StreamConn) {
 	}
 }
 
-func (d *desktopApp) serveTerminal(stream *application.StreamConn, window application.Window, serverID string, rows, cols int) error {
+func (d *desktopApp) serveTerminal(stream terminalStream, window application.Window, serverID string, rows, cols int) error {
 	manager := d.routeManager
 	if manager == nil || d.portableLocked {
 		return errors.New("请先解锁配置")
@@ -175,10 +181,14 @@ func (d *desktopApp) serveTerminal(stream *application.StreamConn, window applic
 	return stream.Send(append([]byte{terminalEnded}, "会话已结束"...))
 }
 
-func (d *desktopApp) waitTerminalRoute(stream *application.StreamConn, session *route.Session, changed <-chan struct{}) (bool, error) {
+func (d *desktopApp) waitTerminalRoute(stream terminalStream, session *route.Session, changed <-chan struct{}) (bool, error) {
 	var pendingKey string
+	var retryMessage string
 	ctx := stream.Context()
 	for {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
 		status := session.Status()
 		switch route.SessionState(status.State) {
 		case route.StateReady:
@@ -192,7 +202,22 @@ func (d *desktopApp) waitTerminalRoute(stream *application.StreamConn, session *
 					return false, err
 				}
 			}
-		case route.StateFailed, route.StateRetrying, route.StateStopped:
+		case route.StateRetrying:
+			message := fmt.Sprintf("连接暂未就绪，等待第 %d 次自动重试（%s）", status.RetryCount, status.Error)
+			if message != retryMessage {
+				if err := stream.Send(append([]byte{terminalStatus}, message...)); err != nil {
+					return false, err
+				}
+				retryMessage = message
+			}
+		case route.StateConnecting:
+			if retryMessage != "" {
+				if err := stream.Send(append([]byte{terminalStatus}, "正在重新连接 SSH…"...)); err != nil {
+					return false, err
+				}
+				retryMessage = ""
+			}
+		case route.StateFailed, route.StateStopped:
 			if pendingKey != "" && status.Error == pendingKey {
 				return false, errors.New("主机指纹未获确认")
 			}
@@ -218,7 +243,7 @@ func terminalDimensions(frame []byte) (rows, cols int, ok bool) {
 	return rows, cols, rows > 0 && cols > 0
 }
 
-func receiveTerminalInput(stream *application.StreamConn, shell *ssh.Session, stdin io.Writer) {
+func receiveTerminalInput(stream terminalStream, shell *ssh.Session, stdin io.Writer) {
 	for {
 		frame, err := stream.Receive()
 		if err != nil {
@@ -241,7 +266,7 @@ func receiveTerminalInput(stream *application.StreamConn, shell *ssh.Session, st
 }
 
 type terminalWriter struct {
-	stream *application.StreamConn
+	stream terminalStream
 	ready  <-chan struct{}
 }
 
