@@ -9,7 +9,7 @@
   <a href="#从源码构建">从源码构建</a> ·
   <a href="docs/privacy.md">隐私说明</a> ·
   <a href="docs/CHANGELOG.md">更新日志</a> ·
-  <a href="https://t.me/+1rai93uBiqQ4M2Qx">Telegram 交流群 ↗</a>
+  <a href="https://t.me/+dKOc_qjMq505MDhh">Telegram 交流群 ↗</a>
 </p>
 
 山水·子房是一款 Windows 便携软件，将 SSH、SOCKS5 与 Tor 组合成可复用的链路，为独立浏览器和本地钱包分别指定访问路径，并提供远程终端与端口转发。
@@ -144,7 +144,7 @@ node tools/update-third-party-licenses.mjs bin/shanshui.exe
 
 ## 交流与反馈
 
-欢迎在 [Telegram 交流群](https://t.me/+1rai93uBiqQ4M2Qx) 交流使用体验、讨论链路配置和提出功能建议。可复现的问题可提交到 [GitHub Issues](../../issues)。
+欢迎在 [Telegram 交流群](https://t.me/+dKOc_qjMq505MDhh) 交流使用体验、讨论链路配置和提出功能建议。可复现的问题可提交到 [GitHub Issues](../../issues)。
 
 反馈时请附上软件版本、复现步骤与经过脱敏的截图或日志。
 
