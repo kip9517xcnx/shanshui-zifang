@@ -10,18 +10,21 @@ export function PINField({
   label = '支付 PIN',
   autoFocus = false,
   disabled = false,
+  form,
 }: {
   value: string
   onChange: (s: string) => void
   label?: string
   autoFocus?: boolean
   disabled?: boolean
+  form?: string
 }) {
   return (
     <label className="wallet-pin-field">
       {label}
       <input
         className="wallet-pin"
+        form={form}
         type="password"
         inputMode="numeric"
         placeholder="6 位数字"

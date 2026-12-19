@@ -2,6 +2,7 @@ package wallet
 
 import (
 	"bytes"
+	"net/http"
 	"testing"
 
 	"github.com/fbsobreira/gotron-sdk/pkg/address"
@@ -68,6 +69,56 @@ func testRentalPayments(t *testing.T, s *Session, n Network, payee string, f *re
 	start := len(f.attempts)
 	rent := scoped("quote-rental")
 	rent.Energy = original.Tron.Energy
+	t.Run("paired quote retry and session lock", func(t *testing.T) {
+		paired := rent
+		paired.QuoteID = original.ID
+		upstream := s.client.Transport
+		defer func() { s.client.Transport = upstream }()
+		s.client.Transport = testAPITransport(func(*http.Request) (*http.Response, error) {
+			return apiReply(nil, http.StatusServiceUnavailable), nil
+		})
+		rejects(t, s, paired)
+		s.client.Transport = upstream
+		quote := run(t, s, paired).(Quote)
+		if quote.LinkedTransfer == nil || quote.LinkedTransfer.ID != original.ID {
+			t.Fatal("retry lost the reviewed transfer")
+		}
+		s.client.Transport = testAPITransport(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Path == "/wallet/getaccountresource" {
+				InvalidatePaymentGrants()
+			}
+			return upstream.RoundTrip(r)
+		})
+		if _, err := s.Execute(t.Context(), send(quote, testPIN)); err != errPaymentInvalidated || len(f.attempts) != start || s.paired != nil {
+			t.Fatal("lock during resource check failed to stop rent", err)
+		}
+		s.client.Transport = upstream
+		rejects(t, s, send(quote, testPIN))
+		rejects(t, s, paired)
+	})
+	t.Run("paired quotes expire together", func(t *testing.T) {
+		original := run(t, s, token).(Quote)
+		s.draft.Expires = nowMS() + 30_000
+		paired := rent
+		paired.QuoteID = original.ID
+		quote := run(t, s, paired).(Quote)
+		if quote.LinkedTransfer == nil || quote.Expires != quote.LinkedTransfer.Expires {
+			t.Fatal("rental outlived the token quote")
+		}
+		// Let the original quote expire during the final resource check.
+		upstream := s.client.Transport
+		defer func() { s.client.Transport = upstream }()
+		s.client.Transport = testAPITransport(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Path == "/wallet/getaccountresource" {
+				s.draft.linked.Expires = nowMS() - 1
+			}
+			return upstream.RoundTrip(r)
+		})
+		rejects(t, s, send(quote, testPIN))
+		if len(f.attempts) != start || s.paired != nil || s.waitingRental() >= 0 {
+			t.Fatal("expired token quote caused a rent payment or grant")
+		}
+	})
 	rent.To = payee
 	rent.Amount = "99" // Only the saved preset may determine the actual payment.
 	q := run(t, s, rent).(Quote)

@@ -125,6 +125,10 @@ type Activity struct {
 	Event, Kind                          string `json:",omitempty"`
 }
 type Entry struct {
+	BatchResources *TronPaymentResources `json:",omitempty"`
+	BatchFee       string                `json:",omitempty"` // Settled TRON network fee in TRX. Empty means unverified.
+	Distribution   *Distribution         `json:",omitempty"`
+	TaskID         string                `json:",omitempty"`
 	Activity
 	Network      string
 	AccountIndex uint32      `json:",omitempty"`
@@ -183,12 +187,19 @@ type Snapshot struct {
 }
 type Intent struct{ Network, Asset, From, To, Amount string }
 type Quote struct {
+	QuickAllowed   bool   `json:",omitempty"`
+	QuickReason    string `json:",omitempty"`
+	LinkedTransfer *Quote `json:",omitempty"`
+	Authorized     bool   `json:",omitempty"`
+	FeeCeiling     string `json:",omitempty"`
 	Intent
 	ID, Fee, FeeDetail string
 	Tron               *TronEstimate `json:",omitempty"`
 	Expires            int64
 }
 type draft struct {
+	quickDebit *quickUsage // Prepared only by the signer for this payment.
+	linked     *draft
 	Quote
 	unsigned   []byte
 	nonce      uint64

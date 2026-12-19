@@ -38,9 +38,10 @@ type nativeTray struct {
 }
 
 var (
-	trayApp           *desktopApp
-	taskbarCreatedMsg uint32
-	trayCommandSerial uint32
+	sessionNotifications = windows.NewLazySystemDLL("wtsapi32.dll")
+	trayApp              *desktopApp
+	taskbarCreatedMsg    uint32
+	trayCommandSerial    uint32
 )
 
 func (d *desktopApp) startTray() {
@@ -68,6 +69,9 @@ func (d *desktopApp) startTrayOnMain() {
 		d.trayMu.Unlock()
 		log.Printf("tray window creation failed: %v", windows.GetLastError())
 		return
+	}
+	if ok, _, err := sessionNotifications.NewProc("WTSRegisterSessionNotification").Call(uintptr(hwnd), 0); ok == 0 {
+		log.Printf("wallet lock notifications unavailable: %v", err)
 	}
 	tray := &nativeTray{hwnd: hwnd}
 	d.tray = tray
@@ -97,6 +101,7 @@ func (d *desktopApp) stopTrayOnMain() {
 	if tray.icon != 0 {
 		w32.DestroyIcon(tray.icon)
 	}
+	sessionNotifications.NewProc("WTSUnRegisterSessionNotification").Call(uintptr(tray.hwnd))
 	w32.DestroyWindow(tray.hwnd)
 	trayApp = nil
 }
@@ -173,6 +178,17 @@ func trayWndProc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
 		return w32.DefWindowProc(w32.HWND(hwnd), msg, wparam, lparam)
 	}
 	switch msg {
+	case 0x02B1: // WM_WTSSESSION_CHANGE
+		if wparam == 7 || wparam == 4 || wparam == 2 { // WTS_SESSION_LOCK, remote or console disconnect
+			wallet.InvalidatePaymentGrants()
+			go d.wallet.revokePayments()
+		}
+		return 0
+	case 0x0218: // WM_POWERBROADCAST
+		if wparam == 4 {
+			wallet.InvalidatePaymentGrants()
+			go d.wallet.revokePayments()
+		} // PBT_APMSUSPEND
 	case wmTrayMessage:
 		switch w32.LOWORD(uint32(lparam)) {
 		case w32.WM_USER + 5: // NIN_BALLOONUSERCLICK

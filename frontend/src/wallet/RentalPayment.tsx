@@ -13,6 +13,7 @@ import {
   useQuoteExpired,
 } from './PaymentFlow'
 import { PINField } from './PaymentPIN'
+import { QuickPaymentOption, useQuickPayment } from './QuickPayment'
 import { units } from './TronResources'
 import { WalletMark } from './WalletMark'
 import { errorText, type Quote, type Request, type TransferView, type WalletView } from './useWallet'
@@ -22,6 +23,10 @@ function hasTransferEnergy(view: WalletView, hash: string, required: number) {
   const resources = view.Snapshot.Resources
   const paidAt = view.Payments?.find((p) => p.Hash === hash)?.At
   return required > 0 && !!resources && paidAt !== undefined && resources.At >= paidAt && resources.Energy >= required
+}
+
+function networkUSDT(wallet: WalletView) {
+  return wallet.Catalog.find(n => n.ID === 'tron')?.Assets[1]?.Contract
 }
 
 export type OpenRentalRecord = (v: WalletView, hash: string) => void
@@ -50,12 +55,16 @@ export function RentalStep({
   onRecord,
   original,
   transferAmount,
+  onRefreshTransfer,
+  onQuick,
   onReady,
   locked,
   setLocked,
 }: Props & {
   original?: Quote | null
   transferAmount?: string
+  onRefreshTransfer?: () => void
+  onQuick?: () => void
   onReady?: (hash: string) => void
   locked: boolean
   setLocked: (v: boolean) => void
@@ -63,6 +72,7 @@ export function RentalStep({
   const notify = useNotice()
   const connected = wallet.RouteState === 'ready'
   const required = original?.Tron?.Energy || 0
+  const pairID = original?.Network === 'tron' && original.Asset === networkUSDT(wallet) ? original.ID : ''
   const waitingHash = wallet.WaitingRental?.Hash
   const [sentHash, setSentHash] = useState(waitingHash || '')
   const hash = sentHash || waitingHash || ''
@@ -72,11 +82,14 @@ export function RentalStep({
   const [lastCheck, setLastCheck] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const posting = useRef(false)
-  const expired = useQuoteExpired(quote?.Expires)
+  const expires = quote?.LinkedTransfer ? Math.min(quote.Expires, quote.LinkedTransfer.Expires) : quote?.Expires
+  const expired = useQuoteExpired(expires)
   const paused = !!hash && locked
   const ended = read === 'ended'
   const order = wallet.Payments?.find((p) => p.Hash === hash) || wallet.WaitingRental
-  const canContinue = !!onReady && !!hash && hasTransferEnergy(wallet, hash, required)
+  const quickStatus = useQuickPayment(wallet.Quick, quote)
+  const quick = quickStatus.allowed
+  const canContinue = !!onReady && !!hash && (!pairID || (order?.State === 'confirmed' && !waitingHash)) && hasTransferEnergy(wallet, hash, required)
   const { ID } = wallet.Open
   const { Number: number, Network: network } = wallet
   const callbacks = useRef({ onUpdate, onClose, onReady })
@@ -105,7 +118,7 @@ export function RentalStep({
       setRead('reading')
       try {
         if (!hash) {
-          const result = await request<Quote>('quote-rental', { ...fields, Energy: required })
+          const result = await request<Quote>('quote-rental', { ...fields, Energy: required, QuoteID: pairID })
           if (active) {
             setQuote(result)
             setRead('idle')
@@ -118,7 +131,7 @@ export function RentalStep({
         setLastCheck(Date.now())
         setRead('idle')
         reportedError = false
-        if (callbacks.current.onReady && hasTransferEnergy(view, hash, required)) {
+        if (callbacks.current.onReady && !pairID && hasTransferEnergy(view, hash, required)) {
           callbacks.current.onReady(hash)
         } else if (view.WaitingRental?.Hash === hash) {
           timer = window.setTimeout(check, 8000)
@@ -145,9 +158,13 @@ export function RentalStep({
       active = false
       window.clearTimeout(timer)
     }
-  }, [ID, number, network, connected, hash, required, attempt, paused, ended, canContinue, request, notify])
+  }, [ID, number, network, connected, hash, required, pairID, attempt, paused, ended, canContinue, request, notify])
 
   function refresh() {
+    if (!hash && pairID && onRefreshTransfer) {
+      onRefreshTransfer()
+      return
+    }
     setPin('')
     setQuote(null)
     setRead('reading')
@@ -155,14 +172,14 @@ export function RentalStep({
   }
   async function pay() {
     if (posting.current || locked || !connected || !quote || hash) return
-    if (Date.now() >= quote.Expires) {
+    if (!expires || Date.now() >= expires) {
       refresh()
       return
     }
     posting.current = true
     setLocked(true)
     try {
-      const view = await request<TransferView>('send', { Network: network, QuoteID: quote.ID, PIN: pin })
+      const view = await request<TransferView>('send', { Network: network, QuoteID: quote.ID, UseQuick: quick, PIN: quick ? '' : pin })
       setSentHash(view.Transfer.Hash)
       setQuote(null)
       setRead('reading')
@@ -262,7 +279,7 @@ export function RentalStep({
             </button>
           ) : (
             <button className="btn btn-primary" form="pay-tron-rent" type="submit" disabled={locked || !connected}>
-              {locked ? <BusyLabel>正在提交租金</BusyLabel> : `支付 ${quote.Amount} TRX 租金`}
+              {locked ? <BusyLabel>正在提交租金</BusyLabel> : quote.LinkedTransfer ? '确认租用并转账' : `支付 ${quote.Amount} TRX 租金`}
             </button>
           )}
         </>
@@ -352,7 +369,11 @@ export function RentalStep({
                       },
                     ]
                   : []),
-                ...(original ? [{ label: '直接转账网络费', value: original.Fee }] : []),
+                ...(quote?.LinkedTransfer ? [
+                  { label: 'USDT 收款地址', value: quote.LinkedTransfer.To, mono: true },
+                  { label: '代币交易费用上限', value: quote.LinkedTransfer.FeeCeiling + ' TRX' },
+                  { label: '租金交易费用上限', value: quote.FeeCeiling + ' TRX' },
+                ] : original ? [{ label: '直接转账网络费', value: original.Fee }] : []),
                 ...(required > 0 && currentEnergy != null
                   ? [{ label: '还差能量', value: units(Math.max(0, required - currentEnergy)) }]
                   : []),
@@ -365,7 +386,11 @@ export function RentalStep({
             ) : expired ? (
               <PaymentStatus text="租金报价已过期，请重新估算" warning />
             ) : quote ? (
-              <PINField autoFocus label="支付 PIN" value={pin} onChange={setPin} />
+              <>
+                {quote.LinkedTransfer && <p className="payment-note">确认后将支付租金。租金回执、新增委托、能量和费用均符合本次授权时，自动发送上述 USDT。</p>}
+                <QuickPaymentOption quick={wallet.Quick} status={quickStatus} review rental onOpen={quote.LinkedTransfer ? onQuick : undefined} />
+                {!quick && <PINField autoFocus label="支付 PIN" value={pin} onChange={setPin} />}
+              </>
             ) : (
               <PaymentStatus
                 text={read === 'error' ? '租金报价获取失败，可重新估算' : '正在估算租金转账网络费'}

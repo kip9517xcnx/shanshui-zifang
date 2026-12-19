@@ -44,6 +44,17 @@ func (v *Vault) setPIN(password, pin string) error {
 	}
 	return v.change(func(d *accountState) { d.PIN = paymentPIN{Box: box} })
 }
+
+// Every PIN entry shares the wallet's failure counter. Drop all derived keys
+// as soon as the last attempt fails, even if the caller never refreshes a view.
+func (s *Session) paymentSeed(pin string) ([]byte, error) {
+	seed, err := s.vault.paymentSeed(pin)
+	if err != nil && s.vault.data.PIN.Failures >= pinLimit {
+		s.clearAuthorizations()
+	}
+	return seed, err
+}
+
 func (v *Vault) paymentSeed(pin string) ([]byte, error) {
 	p := v.data.PIN
 	if len(p.Box) == 0 {

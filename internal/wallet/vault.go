@@ -36,6 +36,9 @@ type diskWallet struct {
 	Keys, State []byte
 }
 type accountState struct {
+	QuickUsage               map[string]quickUsage `json:",omitempty"`
+	Quick                    QuickSettings         `json:",omitempty"`
+	Batches                  []BatchTask           `json:",omitempty"`
 	PIN                      paymentPIN
 	TestNetworks             map[string]bool
 	ID, RouteID, LastNetwork string
@@ -350,6 +353,7 @@ func (v *Vault) change(edit func(*accountState)) error {
 	}
 	next := v.data
 	next.Cache = maps.Clone(next.Cache)
+	next.Batches = slices.Clone(next.Batches)
 	next.Rentals = maps.Clone(next.Rentals)
 	next.APISettings = maps.Clone(next.APISettings)
 	next.Payments = slices.Clone(next.Payments)

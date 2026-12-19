@@ -2,6 +2,7 @@ package wallet
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
@@ -24,6 +25,15 @@ type Link interface {
 }
 type Connect func(key, routeID string) (Link, func(), error)
 type Command struct {
+	epoch uint64 // Captured locally at the command entry point.
+
+	Tiers                                                                                            []RentalTier
+	Quick                                                                                            *QuickSettings
+	UseQuick                                                                                         bool
+	UsePaired                                                                                        bool
+	Batch                                                                                            *BatchInput
+	TaskID                                                                                           string
+	Revision                                                                                         int64
 	RepairID                                                                                         string
 	FocusKey, Search, Direction                                                                      string
 	Provider, APIKey                                                                                 string
@@ -37,12 +47,15 @@ type Command struct {
 }
 type PaymentView struct {
 	Activity
-	Network  string
-	CanRetry bool
+	Network      string
+	CanRetry     bool
+	TaskID       string `json:",omitempty"`
+	PaymentEvent string `json:",omitempty"`
 }
 
 func (p *Entry) paymentView(at int64) PaymentView {
-	return PaymentView{p.Activity, p.Network, len(p.Raw) > 0 && p.State != "included" && (p.Expires == 0 || p.Expires > at)}
+	canReplay := len(p.Raw) > 0 && p.State != "included" && p.State != "unverified" && (p.Expires == 0 || p.Expires > at)
+	return PaymentView{p.Activity, p.Network, canReplay, p.TaskID, p.Event}
 }
 
 // TransferResult accompanies the response to a signed payment or a replay.
@@ -52,6 +65,11 @@ type TransferResult struct {
 	Warning            string `json:",omitempty"`
 }
 type View struct {
+	BatchBusy                                bool
+	BatchTaskID                              string        `json:",omitempty"`
+	BatchReplayHash                          string        `json:",omitempty"`
+	BatchRentalRestore                       *RentalPreset `json:",omitempty"`
+	Quick                                    QuickView
 	ExplorerAvailable                        bool
 	HistoryAvailable                         bool
 	ArchiveComplete                          bool
@@ -83,6 +101,9 @@ type View struct {
 
 // Session owns one unlocked wallet and its bound route.
 type Session struct {
+	quick        *quickAuthorization
+	paired       *pairedPayment
+	runs         map[string]*batchRun
 	mu           sync.Mutex
 	vault        *Vault
 	catalog      []Network
@@ -96,6 +117,7 @@ type Session struct {
 	linkError    string
 	network      Network
 	draft        *draft
+	draftEpoch   uint64
 	preview      *Asset
 	market       marketCache
 	scanIssues   map[string]scanIssues
@@ -105,6 +127,7 @@ func NewSession(dir string, connect Connect) *Session {
 	return &Session{vault: NewVault(dir), catalog: networks, network: networks[0], connect: connect}
 }
 func (s *Session) detach() {
+	s.clearAuthorizations()
 	s.market = marketCache{}
 	clear(s.scanIssues)
 	if s.cancelRoute != nil {
@@ -187,6 +210,7 @@ func (s *Session) walletView(summary bool) (View, error) {
 	}
 	out.ExplorerAvailable = v.journal != nil && s.network.hasTransactionExplorer()
 	out.HistoryAvailable = v.journal != nil && (s.network.indexer != "" || len(s.network.Assets) > 1)
+	var replay *BatchTask
 	if v.journal != nil {
 		issues := s.scanIssues[v.data.cacheKey(s.network.ID)]
 		out.MonitorIssue, out.ArchiveIssue = issues.monitor, issues.archive
@@ -195,7 +219,18 @@ func (s *Session) walletView(summary bool) (View, error) {
 		out.Number = v.data.Active + 1
 		out.AccountNames = v.data.AccountNames
 		out.PINSet = len(v.data.PIN.Box) > 0
+		out.Quick = s.quickView()
 		if s.network.Tron {
+			if t := s.tronBatchAt(s.network, v.addresses.TRON); t != nil {
+				out.BatchBusy = true
+				if t.AccountIndex == v.data.Active {
+					out.BatchTaskID = t.ID
+					out.BatchRentalRestore = s.batchRentalRestore(t)
+					if t.PendingHash != "" && s.runs[t.ID] == nil {
+						replay = t
+					}
+				}
+			}
 			out.Rental = s.rentalPreset()
 			if i := s.waitingRental(); i >= 0 {
 				a := v.data.Payments[i].Activity
@@ -222,8 +257,13 @@ func (s *Session) walletView(summary bool) (View, error) {
 		p := &v.data.Payments[i]
 		if p.Network == s.network.ID && p.AccountIndex == v.data.Active {
 			payment := p.paymentView(at)
+			if replay != nil && payment.CanRetry && replay.PendingHash == p.Hash && replay.ownsPayment(p) {
+				out.BatchReplayHash = p.Hash
+			}
 			if !summary {
-				out.Payments = append(out.Payments, payment)
+				for _, detail := range paymentDetails(p) {
+					out.Payments = append(out.Payments, detail.paymentView(at))
+				}
 				continue
 			}
 			// Signed fields are immutable for a given transaction hash. Receipt
@@ -244,6 +284,10 @@ func (s *Session) walletView(summary bool) (View, error) {
 	return out, err
 }
 func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
+	q.epoch = paymentEpoch.Load()
+	return s.execute(ctx, q)
+}
+func (s *Session) execute(ctx context.Context, q Command) (any, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v := s.vault
@@ -273,7 +317,17 @@ func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
 	if v.journal == nil {
 		return nil, errors.New("请先解锁钱包")
 	}
+	if q.requiresFreeTronAddress() {
+		if t := s.tronBatchAt(s.network, v.addresses.TRON); t != nil && !s.canRestoreBatchRental(t, q) {
+			return nil, errTronBatchBusy
+		}
+	}
 	switch q.Action {
+	case "quick-save", "quick-enable", "quick-disable":
+		s.clearPaired()
+		return s.quickCommand(q)
+	case "batch-list", "batch-create", "batch-start", "batch-retry", "batch-pause", "batch-stop", "batch-check", "batch-estimate", "batch-resources", "batch-revoke":
+		return s.batchCommand(ctx, q)
 	case "explore-transaction":
 		return s.transactionExplorerURL(q)
 	case "reset-history", "older-history", "history-page", "transaction-page":
@@ -305,12 +359,14 @@ func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
 			return nil, errors.New("波场账户或网络已切换，请重新打开")
 		}
 		if q.Action == "set-rental" || q.Action == "clear-rental" {
+			s.clearSingleUse()
 			return s.setRental(q)
 		}
 		if q.Action == "finish-rental" {
 			return s.finishRental(q.Hash)
 		}
 	case "add-account", "select-account":
+		s.clearSingleUse()
 		if err := v.selectChild(q.Number, q.Action == "add-account"); err != nil {
 			return nil, err
 		}
@@ -325,6 +381,7 @@ func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
 		}
 		return s.view()
 	case "set-pin":
+		s.clearAuthorizations()
 		if err := v.setPIN(q.Password, q.PIN); err != nil {
 			return nil, err
 		}
@@ -397,6 +454,7 @@ func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
 		}
 		return "data:image/png;base64," + base64.StdEncoding.EncodeToString(data), nil
 	case "cancel":
+		s.clearPaired()
 		s.draft = nil
 		return nil, nil
 	}
@@ -447,17 +505,20 @@ func (s *Session) Execute(ctx context.Context, q Command) (any, error) {
 }
 func (s *Session) prepare(ctx context.Context, c node, q Command) (Quote, error) {
 	s.draft = nil
+	if s.hasBatch(s.vault.data.Active, c.ID) {
+		return Quote{}, errors.New("当前账户和网络有转账任务正在执行")
+	}
 	var empty Quote
 	a, err := c.asset(q.Asset)
 	if err != nil {
 		return empty, err
 	}
 	for _, p := range s.vault.data.Payments {
-		if p.Network != c.ID || p.AccountIndex != s.vault.data.Active || len(p.Raw) == 0 {
+		if p.Network != c.ID || p.AccountIndex != s.vault.data.Active || !p.needsReceipt() {
 			continue
 		}
 		// A TRC-20 transfer can use available energy while its separate TRX rental is pending.
-		if c.Tron && a.Contract != "" && p.Rental != nil {
+		if c.Tron && a.Contract != "" && p.Rental != nil && p.State != "unverified" {
 			continue
 		}
 		return empty, errors.New("此网络有待确认交易，请先刷新原交易状态")
@@ -492,13 +553,22 @@ func (s *Session) prepare(ctx context.Context, c node, q Command) (Quote, error)
 	var token [16]byte
 	rand.Read(token[:])
 	d.ID = hex.EncodeToString(token[:])
+	d.Authorized = s.pairMatches(d)
+	s.quickQuote(d)
+	if err := q.checkPayment(ctx); err != nil {
+		return empty, err
+	}
 	s.draft = d
+	s.draftEpoch = q.epoch
 	return d.Quote, nil
 }
 func (s *Session) send(ctx context.Context, c node, q Command) (any, error) {
 	d := s.draft
-	if d == nil || q.QuoteID != d.ID || d.Expires <= nowMS() || d.Network != c.ID {
+	if d == nil || q.QuoteID != d.ID || d.Expires <= nowMS() || d.Network != c.ID || s.draftEpoch != q.epoch {
 		return nil, errors.New("转账报价已失效，请重新确认")
+	}
+	if err := q.checkPayment(ctx); err != nil {
+		return nil, err
 	}
 	v := s.vault
 	if err := c.verify(ctx); err != nil {
@@ -517,12 +587,23 @@ func (s *Session) send(ctx context.Context, c node, q Command) (any, error) {
 			return nil, errors.New("账户序号已变化，请重新估算")
 		}
 	}
-	raw, hash, err := s.sign(d, c, q.PIN)
+	if s.hasBatch(s.vault.data.Active, c.ID) {
+		return nil, errors.New("当前账户和网络有转账任务正在执行")
+	}
+	if d.rental != nil && s.waitingRental() >= 0 {
+		return nil, errors.New("请先核对已有租金交易")
+	}
+	raw, hash, err := s.signPayment(ctx, d, c, q)
 	if err != nil {
 		return nil, err
 	}
-	if err := ctx.Err(); err != nil {
+	if err := q.checkPayment(ctx); err != nil {
+		s.clearPaired()
 		return nil, err
+	}
+	if q.UseQuick && d.quickDebit == nil {
+		s.clearPaired()
+		return nil, errors.New("免密额度未核实，请重新估算")
 	}
 	p := Entry{Activity: Activity{hash, d.From, d.To, d.Amount, d.Asset, "unknown", nowMS(), 0, "", ""}, Network: c.ID, AccountIndex: v.data.Active, Raw: raw, Nonce: d.nonce, Expires: d.txExpires, Rental: d.rental}
 	rental := -1
@@ -536,15 +617,24 @@ func (s *Session) send(ctx context.Context, c node, q Command) (any, error) {
 			wait.TransferSubmitted = true
 			data.Payments[rental].Rental = &wait
 		}
+		if q.UseQuick {
+			data.recordQuick(c.ID, *d.quickDebit)
+		}
 		data.Payments = append(data.Payments, p)
 	}); err != nil {
+		s.clearPaired()
 		return nil, err
 	}
 	s.draft = nil
-	return s.submit(ctx, c, p)
+	if d.linked != nil && s.paired != nil {
+		s.paired.hash = hash
+	} else if d.rentalHash != "" {
+		s.clearPaired()
+	}
+	return s.submit(ctx, c, p, q.epoch)
 }
 func (s *Session) sign(d *draft, c node, pin string) ([]byte, string, error) {
-	seed, err := s.vault.paymentSeed(pin)
+	seed, err := s.paymentSeed(pin)
 	if err != nil {
 		return nil, "", err
 	}
@@ -554,6 +644,12 @@ func (s *Session) sign(d *draft, c node, pin string) ([]byte, string, error) {
 		return nil, "", err
 	}
 	defer wipeKey(key)
+	if d == s.draft && s.draftEpoch != paymentEpoch.Load() {
+		return nil, "", errPaymentInvalidated
+	}
+	return signWithKey(d, c, key)
+}
+func signWithKey(d *draft, c node, key *ecdsa.PrivateKey) ([]byte, string, error) {
 	if d.Expires <= nowMS() {
 		return nil, "", errors.New("报价已过期，请重新估算")
 	}
@@ -562,11 +658,19 @@ func (s *Session) sign(d *draft, c node, pin string) ([]byte, string, error) {
 	}
 	return c.signEVM(d, key)
 }
-func (s *Session) submit(ctx context.Context, c node, p Entry) (any, error) {
+func (s *Session) submit(ctx context.Context, c node, p Entry, epoch uint64) (any, error) {
+	// A lock during the atomic journal write leaves a recoverable signed
+	// transaction. Return its hash so the user can review and replay it.
+	if epoch != paymentEpoch.Load() {
+		s.clearAuthorizations()
+		view, err := s.transferView(p, p.State, nil)
+		view.Transfer.Warning = "锁屏已中止本次广播，请核对原交易后使用支付 PIN 重播"
+		return view, err
+	}
 	if err := c.broadcast(ctx, p.Raw, p.Hash); err != nil {
 		return s.transferView(p, "unknown", nil)
 	}
-	return s.transferView(p, "pending", s.mark(p.Hash, "pending"))
+	return s.transferView(p, "pending", s.mark(p, "pending"))
 }
 
 func (s *Session) transferView(p Entry, state string, saveErr error) (View, error) {
@@ -580,11 +684,12 @@ func (s *Session) transferView(p Entry, state string, saveErr error) (View, erro
 	view.Transfer = result
 	return view, nil
 }
-func (s *Session) mark(hash, state string) error {
+func (s *Session) mark(payment Entry, state string) error {
 	return s.vault.change(func(data *accountState) {
 		for i := range data.Payments {
 			p := &data.Payments[i]
-			if p.Network == s.network.ID && p.AccountIndex == data.Active && p.Hash == hash {
+			if p.Network == s.network.ID && p.AccountIndex == data.Active && p.Hash == payment.Hash {
+				p.BatchFee, p.BatchResources = payment.BatchFee, payment.BatchResources
 				updatePayment(p, state)
 				return
 			}
@@ -596,37 +701,62 @@ func (s *Session) retry(ctx context.Context, c node, q Command) (any, error) {
 		if p.Network != c.ID || p.AccountIndex != s.vault.data.Active || p.Hash != q.Hash {
 			continue
 		}
+		if p.TaskID != "" && s.runs[p.TaskID] != nil {
+			return nil, errors.New("原交易仍由任务跟踪，请先暂停任务并核对结果")
+		}
+		owner := s.tronBatchAt(c.Network, s.vault.addresses.TRON)
+		if owner != nil && (owner.PendingHash == "" || owner.PendingHash != p.Hash || !owner.ownsPayment(&p)) {
+			return nil, errTronBatchBusy
+		}
 		// The background scan may have finalized this entry while its dialog was open.
-		if len(p.Raw) == 0 {
+		if !p.needsReceipt() {
 			return s.transferView(p, p.State, nil)
 		}
 		if err := c.verify(ctx); err != nil {
 			return nil, err
 		}
-		state, err := c.receipt(ctx, p)
+		state, err := c.receipt(ctx, &p)
 		if err != nil {
 			return nil, err
 		}
 		if state != "unknown" {
-			return s.transferView(p, state, s.mark(p.Hash, state))
+			return s.transferView(p, state, s.mark(p, state))
 		}
 		if p.Expires != 0 && p.Expires <= nowMS() {
 			return nil, errors.New("交易时限已过，请等待确认节点更新")
 		}
-		seed, err := s.vault.paymentSeed(q.PIN)
+		if err := q.checkPayment(ctx); err != nil {
+			return nil, err
+		}
+		seed, err := s.paymentSeed(q.PIN)
 		if err != nil {
 			return nil, err
 		}
 		clear(seed)
-		return s.submit(ctx, c, p)
+		if err := q.checkPayment(ctx); err != nil {
+			return nil, err
+		}
+		return s.submit(ctx, c, p, q.epoch)
 	}
 	return nil, errors.New("没有可重播的原交易")
 }
-func (c node) receipt(ctx context.Context, p Entry) (string, error) {
+
+// Receipt reads use a private journal copy. A terminal TRON result also
+// captures the fee from the very same response for atomic settlement.
+func (c node) receipt(ctx context.Context, p *Entry) (string, error) {
+	var state string
+	var err error
 	if c.Tron {
-		return c.tronReceipt(ctx, p)
+		state, err = c.tronReceipt(ctx, p)
+	} else {
+		state, err = c.evmReceipt(ctx, *p)
 	}
-	return c.evmReceipt(ctx, p)
+	// A node losing sight of a previously observed receipt cannot establish
+	// a replacement or expiry. Wait for explicit confirmation or failure.
+	if err == nil && p.State == "unverified" && state != "confirmed" && state != "failed" {
+		return "unverified", nil
+	}
+	return state, err
 }
 func copyBalances(src map[string]Balance) map[string]Balance {
 	m := make(map[string]Balance, len(src))

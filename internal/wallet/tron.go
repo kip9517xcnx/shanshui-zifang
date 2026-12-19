@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
@@ -41,42 +42,6 @@ func (c node) account(ctx context.Context, addr string) (tronAccount, error) {
 	return out, err
 }
 
-type simulation struct {
-	Result      struct{ Result bool }
-	Constant    []string `json:"constant_result"`
-	Energy      int64    `json:"energy_used"`
-	Logs        []chainLog
-	Transaction struct {
-		Ret []struct{ Ret, ContractRet string }
-	}
-}
-
-func (c node) simulate(ctx context.Context, owner, contract, method string, params []byte) (simulation, error) {
-	var r simulation
-	from, err := address.Base58ToAddress(owner)
-	if err != nil {
-		return r, err
-	}
-	token, err := address.Base58ToAddress(contract)
-	if err != nil {
-		return r, err
-	}
-	// Request hex addresses so TVM event emitters use the same encoding as receipts.
-	err = c.post(ctx, "/wallet/triggerconstantcontract", map[string]any{"owner_address": hex.EncodeToString(from), "contract_address": hex.EncodeToString(token), "function_selector": method, "parameter": hex.EncodeToString(params), "visible": false}, &r)
-	if err != nil {
-		return r, err
-	}
-	if !r.Result.Result {
-		return r, errors.New("代币合约模拟执行失败")
-	}
-	// A successful RPC can still report a failed TVM execution.
-	for _, result := range r.Transaction.Ret {
-		if result.Ret == "FAILED" || (result.ContractRet != "" && result.ContractRet != "DEFAULT" && result.ContractRet != "SUCCESS") {
-			return r, errors.New("代币合约模拟执行失败")
-		}
-	}
-	return r, nil
-}
 func (c node) tokenBalance(ctx context.Context, from string, a Asset) (*big.Int, error) {
 	owner, _ := address.Base58ToAddress(from)
 	// An address can receive tokens before activation. Use the deployed contract
@@ -269,7 +234,13 @@ func (c node) tronDraft(ctx context.Context, intent Intent, a Asset, amount *big
 	if err != nil {
 		return nil, err
 	}
-	return &draft{Quote: Quote{Intent: intent, Fee: display(cost, 6) + " TRX", FeeDetail: detail, Tron: &TronEstimate{Resources: res, Energy: energy, ShortTRX: shortTRX}, Expires: now + 60000}, unsigned: wire, txExpires: raw.Expiration}, nil
+	// Include the signed contract ceiling and the bandwidth cost if free bandwidth runs out.
+	ceiling := new(big.Int).Mul(big.NewInt(bandwidth), big.NewInt(params["getTransactionFee"]))
+	if ceiling.Cmp(bandFee) < 0 {
+		ceiling.Set(bandFee)
+	}
+	ceiling.Add(ceiling, big.NewInt(raw.FeeLimit))
+	return &draft{Quote: Quote{Intent: intent, FeeCeiling: display(ceiling, 6), Fee: display(cost, 6) + " TRX", FeeDetail: detail, Tron: &TronEstimate{Resources: res, Energy: energy, ShortTRX: shortTRX}, Expires: now + 60000}, unsigned: wire, txExpires: raw.Expiration}, nil
 }
 func (c node) signTron(d *draft, key *ecdsa.PrivateKey) ([]byte, string, error) {
 	var raw core.TransactionRaw
@@ -299,24 +270,29 @@ func (c node) signTron(d *draft, key *ecdsa.PrivateKey) ([]byte, string, error) 
 	wire, err := proto.Marshal(&core.Transaction{RawData: &raw, Signature: [][]byte{sig}})
 	return wire, hex.EncodeToString(hash[:]), err
 }
-func (c node) tronReceipt(ctx context.Context, e Entry) (string, error) {
+func (c node) tronReceipt(ctx context.Context, e *Entry) (string, error) {
 	var r struct {
 		ID, Result  string
 		BlockNumber int64
-		Receipt     struct{ Result string }
+		Fee         json.RawMessage
+		Receipt     tronResourceReceipt
 		Log         []chainLog
 	}
 	if err := c.post(ctx, "/walletsolidity/gettransactioninfobyid", map[string]string{"value": e.Hash}, &r); err != nil {
 		return "", err
 	}
 	if r.ID != "" {
-		if !strings.EqualFold(r.ID, e.Hash) || r.BlockNumber == 0 {
+		if !strings.EqualFold(r.ID, e.Hash) || r.BlockNumber <= 0 {
 			return "", errors.New("TRON 回执不匹配")
 		}
-		if r.Result == "FAILED" || r.Receipt.Result != "" && r.Receipt.Result != "SUCCESS" {
-			return "failed", nil
+		state := c.tronPaymentResult(*e, r.Result, r.Receipt.Result, r.Log)
+		if e.TaskID != "" && (state == "confirmed" || state == "failed") {
+			e.BatchFee = r.Receipt.networkFee(r.Fee, e.Asset == "native")
+			if e.Asset == tronUSDT.key() {
+				e.BatchResources = r.Receipt.paymentResources(e.BatchFee)
+			}
 		}
-		return c.paid(e, r.Log), nil
+		return state, nil
 	}
 	if e.Expires > 0 && nowMS() > e.Expires {
 		b, err := c.head(ctx, true)
@@ -328,6 +304,37 @@ func (c node) tronReceipt(ctx context.Context, e Entry) (string, error) {
 		}
 	}
 	return "unknown", nil
+}
+
+// Native TRX transfers have no VM execution. Their zero-valued receipt
+// result may be absent or DEFAULT. For TRC-20 a successful transfer also
+// needs its matching event. Never retry inconsistent or unknown outcomes.
+func (n Network) tronPaymentResult(e Entry, result, execution string, logs []chainLog) string {
+	if result != "" && result != "SUCESS" && result != "SUCCESS" && result != "FAILED" {
+		return "unverified"
+	}
+	success := execution == "SUCCESS"
+	noVM := execution == "" || execution == "DEFAULT"
+	if e.Asset == "native" && (len(logs) > 0 || !noVM && !success) {
+		return "unverified"
+	}
+	if result == "FAILED" {
+		if success || len(logs) > 0 {
+			return "unverified"
+		}
+		if e.Asset == "native" && noVM {
+			return "failed"
+		}
+		_, known := core.Transaction_ResultContractResult_value[execution]
+		if !known || noVM || execution == "UNKNOWN" {
+			return "unverified"
+		}
+		return "failed"
+	}
+	if !success && !(e.Asset == "native" && noVM) {
+		return "unverified"
+	}
+	return n.paid(e, logs)
 }
 
 func (c node) broadcast(ctx context.Context, raw []byte, id string) error {

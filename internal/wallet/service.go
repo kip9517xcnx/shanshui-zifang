@@ -26,6 +26,11 @@ func NewService(dir string, connect Connect, notice func(ScanNotice)) *Service {
 }
 func (p *Service) clear() {
 	for _, w := range p.opened {
+		w.s.mu.Lock()
+		w.s.clearAuthorizations()
+		w.s.mu.Unlock()
+	}
+	for _, w := range p.opened {
 		w.stop()
 	}
 	for _, w := range p.opened {
@@ -49,6 +54,7 @@ func (p *Service) Close() { p.mu.Lock(); defer p.mu.Unlock(); p.closed = true; p
 func (p *Service) switchTo(s *Session) {
 	if p.active != s {
 		p.active.mu.Lock()
+		p.active.clearSingleUse()
 		p.active.draft = nil
 		p.active.preview = nil
 		p.active.mu.Unlock()
@@ -56,6 +62,12 @@ func (p *Service) switchTo(s *Session) {
 	}
 }
 func (p *Service) Execute(ctx context.Context, q Command) (any, error) {
+	// Capture before waiting on either mutex. A lock notification can arrive
+	// while a different wallet is still waiting on its node.
+	q.epoch = paymentEpoch.Load()
+	if q.Action == "lock" {
+		InvalidatePaymentGrants()
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closed {
@@ -105,6 +117,11 @@ func (p *Service) Execute(ctx context.Context, q Command) (any, error) {
 	case "sync":
 		return nil, errors.New("请使用钱包后台刷新")
 	}
+	if q.requiresFreeTronAddress() || q.Action == "retry" || q.Action == "batch-start" || q.Action == "batch-retry" {
+		if p.anotherWalletUsesTronAddress(s) {
+			return nil, errTronBatchBusy
+		}
+	}
 	if w := p.opened[s.vault.account.ID]; w != nil {
 		switch q.Action {
 		case "older-history", "set-api", "bind", "import", "unlock":
@@ -126,7 +143,7 @@ func (p *Service) Execute(ctx context.Context, q Command) (any, error) {
 			return nil, ctx.Err()
 		}
 	}
-	value, err := s.Execute(ctx, q)
+	value, err := s.execute(ctx, q)
 	if err != nil {
 		return nil, err
 	}
@@ -155,6 +172,12 @@ func (p *Service) Execute(ctx context.Context, q Command) (any, error) {
 		}
 	}
 	if v, ok := value.(View); ok {
+		// A different wallet's task cannot be opened from this task list.
+		if p.anotherWalletUsesTronAddress(s) {
+			v.BatchBusy = true
+			v.BatchReplayHash = ""
+			v.BatchRentalRestore = nil
+		}
 		if w := p.opened[v.Open.ID]; w != nil {
 			v.Syncing = w.busy(v.Network, v.Number)
 		}

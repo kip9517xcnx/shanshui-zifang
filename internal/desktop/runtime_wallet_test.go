@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/shanshuiapi/shanshui-zifang/internal/wallet"
@@ -35,12 +36,32 @@ func TestWalletPlaintextExport(t *testing.T) {
 	}
 }
 
+func TestWalletTaskCSVExport(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "任务.csv")
+	ledger := filepath.Join(t.TempDir(), "pending")
+	selectPath := func() (string, error) { return path, nil }
+	record := "\uFEFF\"序号\",\"收款地址\",\"金额 USDT\"\r\n\"1\",\"test\",\"0.02\""
+	if ok, err := exportWalletCSV(t.Context(), record, ledger, selectPath); err != nil || !ok {
+		t.Fatal("save task results", err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil || string(raw) != record {
+		t.Fatal("exported records changed")
+	}
+	if ok, err := exportWalletCSV(t.Context(), record, ledger, func() (string, error) { return path + ".txt", nil }); ok || err == nil {
+		t.Fatal("unexpected extension accepted")
+	}
+	if ok, err := exportWalletCSV(t.Context(), record, ledger, func() (string, error) { return "", errors.New("cancelled by user") }); ok || err != nil {
+		t.Fatal("cancel failed")
+	}
+}
+
 func TestWalletExplorerOpensOnlyValidatedServiceURL(t *testing.T) {
 	q := wallet.Command{Action: "explore-transaction", ID: "wallet-id", Network: "ethereum", Number: 1, Hash: "synthetic-hash"}
 	const validated = "https://etherscan.io/tx/0xsynthetic"
 	var opened []string
 	service := func(_ context.Context, got wallet.Command) (any, error) {
-		if got != q {
+		if !reflect.DeepEqual(got, q) {
 			t.Fatalf("command changed: %+v", got)
 		}
 		return validated, nil

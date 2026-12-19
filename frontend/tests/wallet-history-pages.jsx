@@ -91,6 +91,10 @@ window.walletTestStream = () => {
       }
       case 'network': network = q.Network; return reply(view())
       case 'select-account': account = q.Number; return reply(view())
+      case 'retry': {
+        assert(q.Hash === rows[1].Hash && q.PIN === '123456', 'Replayed a different transaction')
+        return reply({ ...view(), Transfer: { Hash: q.Hash, Asset: token, State: 'pending' } })
+      }
       case 'transaction-page': {
         assert(q.ID === 'qa-wallet' && q.Network === network && q.Number === account && q.Limit === 20, 'Invalid wallet page scope: ' + raw)
         const result = page(q)
@@ -272,7 +276,18 @@ export async function run() {
     const bar = document.querySelector('.wallet-list-bar')
     assert(bar.scrollWidth <= bar.clientWidth + 1 && scroll.scrollWidth <= scroll.clientWidth + 1, 'History controls overflow at ' + width)
     scroll.scrollTop = 0
+    const layout = () => ['.wallet-selectors', '.wallet-list-bar', '.wallet-tabs', '.desktop-list-content table', '.desktop-detail-pane'].map(selector => {
+      const { x, y, width } = main.querySelector(selector).getBoundingClientRect()
+      return [x, y, width]
+    })
+    const historyLayout = layout()
+    press('资产')
+    await until(() => main.querySelector('.wallet-assets'), 'Asset view missing')
+    assert(JSON.stringify(layout()) === JSON.stringify(historyLayout), 'Switching wallet tabs shifted the workspace at ' + width)
+    press('交易记录')
+    await checkPage(1, 3, rows.slice(0, 20), 47)
   }
+  passed.push('asset and transaction lists keep the same toolbar, table and details positions at both widths')
   passed.push('pager stays visible while the transaction table scrolls in light and dark layouts')
   press('下一页', pager()); await checkPage(2, 3, rows.slice(20, 40), 47)
   const firstOnSecondPage = rows[20]
@@ -579,6 +594,30 @@ export async function run() {
   recent.click()
   await until(() => document.querySelector('[aria-label="钱包详情"]').innerText.includes(chosen.Hash), 'Recent activity did not focus the transaction')
   passed.push('asset view restores recent rows and opens their matching transaction details')
+
+  const first = { ...record(81, token, 1), From: owner, To: sender, Local: true, PaymentEvent: 'row-1',
+    TaskID: 'distribution', State: 'unknown', CanRetry: true }
+  const second = { ...first, To: recipient, Amount: '2', PaymentEvent: 'row-2' }
+  rows.splice(0, rows.length, first, second)
+  online = true
+  scanIssues = { PINSet: true }
+  historyRevision++
+  tickView()
+  await checkPage(1, 1, rows, 2)
+  tableRows()[1].click()
+  await until(() => tableRows()[1].dataset.selected === 'true', 'Second distribution payment was not selected')
+  press('重播原交易')
+  await until(() => button('查询并重播'), 'Missing replay action')
+  const pin = document.querySelector('.wallet-pin')
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(pin, '123456')
+  pin.dispatchEvent(new Event('input', { bubbles: true }))
+  const beforeReplay = requests.length
+  press('查询并重播')
+  await until(() => requests.slice(beforeReplay).some(q => q.Action === 'transaction-page'), 'Replay did not reopen history')
+  assert(requests.at(-1).FocusKey === `payment/${second.Hash}/${token}/row-2`, 'Replay dropped the original distribution row')
+  await checkPage(1, 1, rows, 2)
+  checkReceipt(1, second)
+  passed.push('replaying a shared transaction restores the selected distribution recipient')
   root.unmount()
   await fetch('/result', { method: 'POST', body: JSON.stringify({ passed }) })
 }

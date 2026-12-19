@@ -2,10 +2,13 @@ package wallet
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 )
 
 type TransactionRow struct {
+	TaskID       string `json:",omitempty"`
+	PaymentEvent string `json:",omitempty"`
 	Activity
 	Local    bool `json:",omitempty"`
 	CanRetry bool `json:",omitempty"`
@@ -42,7 +45,11 @@ type transactionIndex struct {
 
 func (r transactionRef) key() string {
 	if r.payment != nil {
-		return "payment/" + strings.ToLower(r.payment.Hash) + "/" + activityAssetKey(r.payment.Asset)
+		key := "payment/" + strings.ToLower(r.payment.Hash) + "/" + activityAssetKey(r.payment.Asset)
+		if r.payment.Event != "" {
+			key += "/" + r.payment.Event
+		}
+		return key
 	}
 	a := r.activity
 	if a.Asset != "native" && a.Event == "" && a.From != "" && a.To != "" && a.Amount != "" {
@@ -56,6 +63,8 @@ func (r transactionRef) view(at int64) TransactionRow {
 	if r.payment != nil {
 		p := r.payment.paymentView(at)
 		row.Local, row.CanRetry = true, p.CanRetry
+		row.TaskID = r.payment.TaskID
+		row.PaymentEvent = r.payment.Event
 		if row.Height == 0 {
 			row.Height = p.Height
 		}
@@ -69,6 +78,21 @@ func (r transactionRef) view(at int64) TransactionRow {
 	return row
 }
 
+// A distribution has one signed payload. Project its distinct recipients only
+// for presentation. A stable per-payment ordinal survives late history scans.
+func paymentDetails(p *Entry) []*Entry {
+	if p.Distribution == nil || p.Distribution.Kind != distributionTransfer {
+		return []*Entry{p}
+	}
+	rows := make([]*Entry, 0, len(p.Distribution.Rows))
+	for i, item := range p.Distribution.Rows {
+		detail := *p
+		detail.To, detail.Amount, detail.Event = item.To, item.Amount, "row-"+strconv.Itoa(i+1)
+		rows = append(rows, &detail)
+	}
+	return rows
+}
+
 // Most events already have the persisted ordering used by mergeHistory. Keep
 // the archive in place and merge only the smaller list of unmatched payments.
 // Old unsorted snapshots are ordered on a copy, preserving the offline cache.
@@ -80,11 +104,16 @@ func transactionRows(history []Activity, payments []Entry, account uint32, netwo
 		history = slices.Clone(history)
 		slices.SortFunc(history, compareActivities)
 	}
-	pending := make(map[string]*Entry)
+	pending := make(map[string][]*Entry)
+	hashes := make(map[string]bool)
 	for i := range payments {
 		p := &payments[i]
 		if p.Network == network && p.AccountIndex == account && match(p.Asset) {
-			pending[strings.ToLower(p.Hash)] = p
+			hashes[strings.ToLower(p.Hash)] = true
+			for _, detail := range paymentDetails(p) {
+				key := activityContent(detail.Activity)
+				pending[key] = append(pending[key], detail)
+			}
 		}
 	}
 	matched := make(map[int]*Entry)
@@ -95,17 +124,21 @@ func transactionRows(history []Activity, payments []Entry, account uint32, netwo
 			continue
 		}
 		total++
-		if a.Kind == "" && len(pending) != 0 {
-			hash := strings.ToLower(a.Hash)
-			if p := pending[hash]; p != nil && activityContent(p.Activity) == activityContent(*a) {
-				matched[i] = p
-				delete(pending, hash) // A second identical transfer is a separate log.
+		if len(pending) > 0 && hashes[strings.ToLower(a.Hash)] {
+			key := activityContent(*a)
+			if group := pending[key]; len(group) > 0 {
+				matched[i] = group[0]
+				if len(group) == 1 {
+					delete(pending, key)
+				} else {
+					pending[key] = group[1:]
+				}
 			}
 		}
 	}
 	local := make([]*Entry, 0, len(pending))
 	for _, p := range pending {
-		local = append(local, p)
+		local = append(local, p...)
 	}
 	slices.SortFunc(local, func(a, b *Entry) int { return compareActivities(a.Activity, b.Activity) })
 	rows := make([]transactionRef, 0, total+len(local))

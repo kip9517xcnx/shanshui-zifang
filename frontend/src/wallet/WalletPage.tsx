@@ -35,6 +35,8 @@ import {
   type WalletView,
   type WalletTarget,
 } from './useWallet'
+import { QuickSettingsDialog } from './QuickSettings'
+import { BatchTasks } from './BatchTasks'
 import './wallet.css'
 
 type Dialog =
@@ -45,9 +47,11 @@ type Dialog =
   | 'backup'
   | 'receive'
   | 'send'
+  | 'tasks'
   | 'route'
   | 'retry'
   | 'pin'
+  | 'quick'
   | 'pin-send'
   | 'pin-retry'
   | 'pin-rental'
@@ -126,7 +130,8 @@ export function WalletPage({
     [id, setID] = useState(''),
     [assetID, setAssetID] = useState('')
   const [tab, setTab] = useState<'assets' | 'history'>('assets')
-  const { view, setView, problem, request, reopen } = useWallet(tab === 'history' && !dialog)
+  const [taskID, setTaskID] = useState('')
+  const { view, setView, problem, request, refreshView, reopen } = useWallet((tab === 'history' && !dialog) || dialog === 'tasks')
   const [routeID, setRouteID] = useState(''),
     [qr, setQR] = useState(''),
     [filterAsset, setFilter] = useState(''),
@@ -139,6 +144,12 @@ export function WalletPage({
   const asset = network?.Assets.find((a) => assetKey(a) === assetID) || network?.Assets[0]
   const address = (network?.Tron ? view?.Addresses.TRON : view?.Addresses.EVM) || ''
   const connected = view?.RouteState === 'ready'
+  const supportsTasks = network?.ID === 'tron' || network?.ID === 'bsc'
+  const batchBusy = !!(network?.Tron && view?.BatchBusy)
+  const openTasks = (id = '') => {
+    setTaskID(id)
+    setDialog('tasks')
+  }
   const route = routes.find((r) => r.id === view?.RouteID)
   const routeStatus = view?.RouteID
     ? (route?.name || '已绑定链路') + ' · ' + (states[view.RouteState] || view.RouteState)
@@ -150,6 +161,7 @@ export function WalletPage({
   const { page, loading: pageBusy, error: pageError, selectedKey, select } = useTransactionPage(view, tab === 'history', filterAsset, query, request)
   const selected = page?.History.find(r => activityKey(r) === (selectedKey || page.FocusKey))
     ?? (selectedKey || query.focusKey || dialog === 'retry' || dialog === 'pin-retry' ? undefined : page?.History[0])
+  const retryBlocked = batchBusy && (!selected?.TaskID || selected.TaskID !== view?.BatchTaskID || selected.Hash !== view.BatchReplayHash)
   const missingFocus = useRef<PageQuery>()
   useEffect(() => {
     if (tab === 'history' && query.focusKey && page && !pageBusy && !pageError && !page.FocusKey && missingFocus.current !== query) {
@@ -241,17 +253,29 @@ export function WalletPage({
   }, [open, updateQuery])
   const close = () => {
     if (target && dialog === 'unlock') clearTarget()
+    if (dialog === 'tasks') {
+      setTaskID('')
+      if (tab === 'history') refreshView()
+    }
     setRetryPIN('')
     if (dialog === 'send' || dialog === 'rental') void request('cancel').catch(() => {})
     setDialog(null)
     setQR('')
   }
+  useEffect(() => {
+    if (!batchBusy) return
+    if (dialog === 'send' || dialog === 'rental' || dialog === 'rental-settings' || dialog === 'pin-send' || dialog === 'pin-rental') {
+      if (dialog === 'send' || dialog === 'rental') void request('cancel').catch(() => {})
+      setDialog(null)
+    }
+  }, [batchBusy, dialog, request])
   const accept = (v: WalletView, nextTab: 'assets' | 'history' = 'assets') => {
     setView(v)
     setDialog(null)
     setAssetID('')
     setFilter('')
     updateQuery({ offset: 0 })
+    setTaskID('')
     setTab(nextTab)
   }
   useEffect(() => {
@@ -261,7 +285,7 @@ export function WalletPage({
     }
     if (!view || busy || busyRef.current || dialog === 'unlock' || dialog === 'repair') return
     if (dialog) {
-      if (dialog === 'send' || dialog === 'retry' || dialog === 'rental' || dialog === 'rental-settings' || dialog === 'api' || dialog === 'backup' || dialog.startsWith('pin')) return
+      if (dialog === 'tasks' || dialog === 'send' || dialog === 'retry' || dialog === 'rental' || dialog === 'rental-settings' || dialog === 'api' || dialog === 'backup' || dialog === 'quick' || dialog.startsWith('pin')) return
       if (openingTarget.current !== target) {
         openingTarget.current = target
         setDialog(null)
@@ -297,17 +321,17 @@ export function WalletPage({
       showHistory(t.Asset, activityKey(t))
     })
   }, [target, view, dialog, busy, clearTarget, action, request, setView, notify, updateQuery])
-  const openPayment = (v: WalletView, transfer: { Asset: string; Hash: string }) => {
+  const openPayment = (v: WalletView, transfer: { Asset: string; Hash: string }, focusKey = paymentKey(transfer)) => {
     setView(v)
     setDialog(null)
     setRetryPIN('')
     setAssetID(transfer.Asset)
-    showHistory(transfer.Asset, paymentKey(transfer))
+    showHistory(transfer.Asset, focusKey)
   }
   const openRentalRecord = (v: WalletView, hash: string) => openPayment(v, { Asset: 'native', Hash: hash })
-  const showTransfer = (v: TransferView) => {
+  const showTransfer = (v: TransferView, focusKey?: string) => {
     const transfer = v.Transfer
-    openPayment(v, transfer)
+    openPayment(v, transfer, focusKey)
     if (transfer.Warning) notify(transfer.Warning, 'error')
     else if (transfer.State === 'unknown') notify('已签名，广播结果待确认。可在这笔交易中刷新或重播。', 'info', { dismiss: 'click' })
     else if (transfer.State === 'pending') notify('交易已广播，等待链上确认', 'info')
@@ -363,11 +387,17 @@ export function WalletPage({
                     }
                     setDialog(view!.PINSet ? 'send' : 'pin-send')
                   }}
-                  disabled={busy}
+                  disabled={busy || batchBusy}
+                  title={batchBusy ? '当前地址有转账任务，请先在任务中核对进度' : undefined}
                 >
                   <Icon name="send" size={16} />
                   转账
                 </button>
+                {supportsTasks && <button type="button" className="btn btn-secondary wallet-tasks-action" aria-haspopup="dialog"
+                  data-occupied={batchBusy} disabled={busy} onClick={() => openTasks(view!.BatchTaskID)}
+                  title={batchBusy ? '当前地址有转账任务，点击查看进度' : '管理 USDT 批量转账'}>
+                  <Icon name="logs" size={16} />转账任务
+                </button>}
               </div>
               <button
                 type="button"
@@ -390,19 +420,21 @@ export function WalletPage({
                 false,
                 'chain',
               )}
-              <span className="desktop-toolbar-spacer" />
-              {btn(view!.PINSet ? '重设支付 PIN' : '设置支付 PIN', () => setDialog('pin'), busy, false, 'lock')}
-              {btn('备份助记词', () => setDialog('backup'), busy, false, 'shield')}
-              {btn(
-                '锁定',
-                () => {
-                  close()
-                  void action(async () => accept(await request<WalletView>('lock')))
-                },
-                false,
-                false,
-                'lock',
-              )}
+              <div className="wallet-security-actions">
+                {btn(view!.Quick?.Active ? '免密中 · 支付设置' : '地址簿与支付', () => setDialog('quick'), busy)}
+                {btn(view!.PINSet ? '重设支付 PIN' : '设置支付 PIN', () => setDialog('pin'), busy, false, 'lock')}
+                {btn('备份助记词', () => setDialog('backup'), busy, false, 'shield')}
+                {btn(
+                  '锁定',
+                  () => {
+                    close()
+                    void action(async () => accept(await request<WalletView>('lock')))
+                  },
+                  false,
+                  false,
+                  'lock',
+                )}
+              </div>
             </>
           ) : (
             <>
@@ -446,9 +478,9 @@ export function WalletPage({
                         {(view!.Rental || view!.WaitingRental) && btn(
                           view!.WaitingRental ? '查看租用' : '租用能量',
                           () => setDialog(view!.PINSet || view!.WaitingRental ? 'rental' : 'pin-rental'),
-                          busy || (!connected && !view!.WaitingRental),
+                          busy || batchBusy || (!connected && !view!.WaitingRental),
                         )}
-                        {btn('租用设置', () => setDialog('rental-settings'), busy)}
+                        {btn('租用设置', () => setDialog('rental-settings'), busy || batchBusy)}
                       </div>
                     </div>
                   </section>
@@ -483,6 +515,7 @@ export function WalletPage({
                             request={request} action={action} disabled={busy}
                           />
                         )}
+                        {selected.TaskID && supportsTasks && btn('查看转账任务', () => openTasks(selected.TaskID), busy)}
                         {selected.CanRetry &&
                           btn(
                             '重播原交易',
@@ -491,7 +524,7 @@ export function WalletPage({
                               setRetryPIN('')
                               setDialog(view!.PINSet ? 'retry' : 'pin-retry')
                             },
-                            busy || !connected,
+                            busy || !connected || retryBlocked,
                           )}
                       </div>
                     </>
@@ -619,18 +652,14 @@ export function WalletPage({
                 }
               />
             </div>
+            {batchBusy && <div className="wallet-address-busy" role="status">
+              <span>{view!.BatchTaskID ? '该地址有批量任务，单笔转账和单独租用能量已暂停。' : '该地址在其他钱包或账户有批量任务，请前往原账户查看。'}</span>
+              {view!.BatchTaskID && btn('查看任务', () => openTasks(view!.BatchTaskID), busy, false, 'chevronRight')}
+            </div>}
             <div className="wallet-list-bar">
               <div className="wallet-tabs" aria-label="钱包视图">
                 {(['assets', 'history'] as const).map((t) => (
-                  <button
-                    key={t}
-                    className={t === tab ? 'is-active' : ''}
-                    aria-pressed={t === tab}
-                    onClick={() => {
-                      if (t === 'history' && tab !== t) showHistory('')
-                      else setTab(t)
-                    }}
-                  >
+                  <button key={t} className={t === tab ? 'is-active' : ''} aria-pressed={t === tab} onClick={() => setTab(t)}>
                     {t === 'assets' ? '资产' : '交易记录'}
                   </button>
                 ))}
@@ -648,13 +677,15 @@ export function WalletPage({
               {tab === 'assets' && btn('导入代币', () => setDialog('add-token'), busy, false, 'plus')}
             </div>
             {tab === 'assets' ? (
-              <WalletAssets
-                network={network!}
-                snapshot={view!.Snapshot}
-                estimates={view!.Estimates}
-                selected={asset!}
-                onSelect={setAssetID}
-              />
+              <div className="wallet-assets-scroll scroll-area">
+                <WalletAssets
+                  network={network!}
+                  snapshot={view!.Snapshot}
+                  estimates={view!.Estimates}
+                  selected={asset!}
+                  onSelect={setAssetID}
+                />
+              </div>
             ) : (
               <TransactionHistory page={page} loading={pageBusy} error={pageError} selected={selected} query={query}
                 owner={address} tron={network!.Tron} label={historyLabel} onSelect={select}
@@ -664,8 +695,21 @@ export function WalletPage({
           </>
         )}
       </DesktopWorkspace>
+      {ready && supportsTasks && dialog === 'tasks' && (
+        <BatchTasks key={[open, view!.Number, view!.Network].join('/')} wallet={view!} network={network!}
+          request={request} onUpdate={setView} focusID={taskID} onClose={close} onTaskChange={refreshView}
+          onHistory={hash => {
+            close()
+            setFilter('')
+            updateQuery({ offset: 0, search: hash })
+            setTab('history')
+          }} />
+      )}
       {(dialog === 'create' || dialog === 'import' || dialog === 'repair' || dialog === 'unlock' || dialog === 'backup') && (
         <AccessDialog mode={dialog} account={account} request={request} onOpen={accept} onClose={close} />
+      )}
+      {ready && dialog === 'quick' && (
+        <QuickSettingsDialog wallet={view!} request={request} onUpdate={setView} onClose={close} />
       )}
       {ready && dialog === 'add-token' && (
         <ImportTokenDialog
@@ -800,7 +844,7 @@ export function WalletPage({
           footer={
             <>
               {btn('取消', close, busy)}
-              <button type="button" className="btn btn-primary" disabled={busy}
+              <button type="button" className="btn btn-primary" disabled={busy || retryBlocked || !connected || !selected.CanRetry}
                 onClick={() =>
                   void action(async () => {
                     const v = await request<TransferView>('retry', {
@@ -808,7 +852,7 @@ export function WalletPage({
                       Hash: selected.Hash,
                       PIN: retryPIN,
                     })
-                    showTransfer(v)
+                    showTransfer(v, activityKey(selected))
                   })
                 }
               >
@@ -818,6 +862,7 @@ export function WalletPage({
           }
         >
           <p className="wallet-notice">先查询交易回执。仍在等待时，使用支付 PIN 确认后重播原交易。</p>
+          {selected.PaymentEvent && <p className="wallet-notice">该明细属于合约分发。重播会提交同一哈希下整组收款人的原始签名交易。</p>}
           <code className="wallet-hash selectable-text">{selected.Hash}</code>
           <div className="wallet-form">
             <PINField value={retryPIN} onChange={setRetryPIN} disabled={busy} />

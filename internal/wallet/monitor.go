@@ -42,6 +42,8 @@ func (w scanWork) source() scanSource {
 type scanResult struct {
 	snap               Snapshot
 	changes            map[string]string
+	batchFees          map[string]string
+	batchResources     map[string]*TronPaymentResources
 	fresh              []Activity
 	more               bool
 	message            string
@@ -58,7 +60,7 @@ func (s *Session) work(c node, index uint32, owner string) scanWork {
 	k := d.cacheKey(c.ID)
 	w := scanWork{routeContext: s.routeContext, c: c, wallet: d.ID, owner: owner, key: k, index: index, before: d.Cache[k]}
 	for _, p := range d.Payments {
-		if p.Network == c.ID && p.AccountIndex == index && len(p.Raw) > 0 {
+		if p.Network == c.ID && p.AccountIndex == index && p.needsReceipt() {
 			w.pending = append(w.pending, p)
 		}
 	}
@@ -112,13 +114,25 @@ func (w scanWork) read(ctx context.Context) (scanResult, error) {
 		if err := ctx.Err(); err != nil {
 			return r, err
 		}
-		state, err := c.receipt(ctx, p)
+		state, err := c.receipt(ctx, &p)
 		if err != nil {
 			failures = append(failures, err)
 			continue
 		}
 		if state != p.State && (state != "unknown" || p.State == "included") {
 			r.changes[p.Hash] = state
+			if p.BatchFee != "" {
+				if r.batchFees == nil {
+					r.batchFees = make(map[string]string)
+				}
+				r.batchFees[p.Hash] = p.BatchFee
+				if p.BatchResources != nil {
+					if r.batchResources == nil {
+						r.batchResources = make(map[string]*TronPaymentResources)
+					}
+					r.batchResources[p.Hash] = p.BatchResources
+				}
+			}
 		}
 	}
 	var err error
@@ -231,9 +245,15 @@ func (w scanWork) nativeBalanceIncreased(after Snapshot) bool {
 	return ok && valid && current.Cmp(old) > 0
 }
 
+// Older journals may have discarded the signed bytes on an inconclusive
+// receipt. The transaction hash still lets us recover the final outcome.
+func (p *Entry) needsReceipt() bool {
+	return len(p.Raw) > 0 || p.State == "unverified"
+}
+
 func updatePayment(p *Entry, state string) {
 	p.State = state
-	if state != "included" && state != "pending" && state != "unknown" {
+	if state != "included" && state != "pending" && state != "unknown" && state != "unverified" {
 		p.Raw = nil
 	}
 }
@@ -257,8 +277,13 @@ func (s *Session) saveScan(w scanWork, r scanResult) error {
 			if p.Network != w.c.ID || p.AccountIndex != w.index {
 				continue
 			}
-			if state, ok := r.changes[p.Hash]; ok && len(p.Raw) > 0 {
-				updatePayment(p, state)
+			if state, ok := r.changes[p.Hash]; ok {
+				if p.needsReceipt() {
+					p.BatchFee, p.BatchResources = r.batchFees[p.Hash], r.batchResources[p.Hash]
+					updatePayment(p, state)
+				} else if state == p.State {
+					d.reviewLateBatchFee(p, r.batchFees[p.Hash])
+				}
 			}
 			p.settleRental(cur.Resources, r.delegatedEnergy)
 		}

@@ -79,6 +79,7 @@ func (s *Session) availableNetworks() []Network {
 	return ns
 }
 func (s *Session) useNetwork(id string) {
+	previous := s.network.ID
 	ns := s.availableNetworks()
 	s.network = ns[0]
 	for _, n := range ns {
@@ -86,6 +87,9 @@ func (s *Session) useNetwork(id string) {
 			s.network = n
 			break
 		}
+	}
+	if s.network.ID != previous {
+		s.clearSingleUse()
 	}
 	s.draft = nil
 	s.preview = nil

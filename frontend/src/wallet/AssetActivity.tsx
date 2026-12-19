@@ -3,8 +3,8 @@ import type { Activity, Asset } from './useWallet'
 
 const addressKey = (address: string) => /^0x/i.test(address) ? address.toLowerCase() : address
 export const paymentKey = (a: Pick<Activity, 'Hash' | 'Asset'>) => ['payment', a.Hash.toLowerCase(), addressKey(a.Asset)].join('/')
-export function activityKey(a: Pick<Activity, 'Hash' | 'Asset' | 'Event' | 'Kind' | 'Local'> & Partial<Pick<Activity, 'From' | 'To' | 'Amount'>>) {
-  if (a.Local) return paymentKey(a)
+export function activityKey(a: Pick<Activity, 'Hash' | 'Asset' | 'Event' | 'Kind' | 'Local' | 'PaymentEvent'> & Partial<Pick<Activity, 'From' | 'To' | 'Amount'>>) {
+  if (a.Local) return paymentKey(a) + (a.PaymentEvent ? '/' + a.PaymentEvent : '')
   const key = [a.Hash.toLowerCase(), addressKey(a.Asset), a.Event || '', a.Kind || ''].join('/')
   if (!a.Event && a.Asset !== 'native' && a.From && a.To && a.Amount) {
     return ['legacy', key, addressKey(a.From), addressKey(a.To), a.Amount].join('/')
@@ -24,7 +24,7 @@ export function mergedActivities(local: Activity[], history: Activity[], tron: b
   for (const p of local) {
     const i = rows.findIndex(
       (t) =>
-        !t.Kind &&
+        !t.Local && (t.Kind || '') === (p.Kind || '') &&
         t.Hash.toLowerCase() === p.Hash.toLowerCase() &&
         t.Asset === p.Asset &&
         t.Amount === p.Amount &&

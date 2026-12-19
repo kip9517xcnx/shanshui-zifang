@@ -37,6 +37,8 @@ export interface Activity {
   Height?: number
   Event?: string
   Kind?: string
+  PaymentEvent?: string
+  TaskID?: string
   CanRetry?: boolean
   Local?: true
 }
@@ -79,7 +81,9 @@ export interface TronResources {
   FreeBandwidthLimit?: number
   At: number
 }
+export interface RentalTier { Energy: number; Address: string; Amount: string }
 export interface RentalPreset {
+  Tiers?: RentalTier[]
   Address: string
   Amount: string
   Auto: boolean
@@ -89,6 +93,11 @@ export interface ScanIssue {
   RetryAt: number
 }
 export interface WalletView {
+  BatchBusy?: boolean
+  BatchTaskID?: string
+  BatchReplayHash?: string
+  BatchRentalRestore?: RentalPreset
+  Quick: import('./QuickSettings').QuickView
   ExplorerAvailable?: boolean
   HistoryAvailable?: boolean
   ArchiveComplete?: boolean
@@ -150,6 +159,11 @@ export interface TransferView extends WalletView {
   Transfer: { Hash: string; Asset: string; State: string; Warning?: string }
 }
 export interface Quote {
+  QuickAllowed?: boolean
+  QuickReason?: string
+  LinkedTransfer?: Quote
+  Authorized?: boolean
+  FeeCeiling?: string
   ID: string
   Network: string
   Asset: string
@@ -161,7 +175,7 @@ export interface Quote {
   Tron?: { Resources: TronResources; Energy: number; ShortTRX?: boolean }
   Expires: number
 }
-export type Request = <T>(action: string, fields?: Record<string, string | number | boolean>) => Promise<T>
+export type Request = <T>(action: string, fields?: Record<string, unknown>) => Promise<T>
 export class WalletRepairError extends Error {
   constructor(message: string, readonly id: string) { super(message) }
 }
@@ -182,7 +196,7 @@ export const states: Record<string, string> = {
   confirmed: '已确认',
   replaced: '序号已被使用',
   expired: '已过期',
-  unverified: '代币划转未核实',
+  unverified: '回执待核实',
 }
 
 export function useWallet(summary: boolean) {
@@ -285,6 +299,7 @@ export function useWallet(summary: boolean) {
     setView,
     problem,
     request,
+    refreshView: () => { void poll.current?.() },
     reopen: () => {
       setView(null)
       setProblem('')

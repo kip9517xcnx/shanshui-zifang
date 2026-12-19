@@ -212,7 +212,11 @@ func (c node) evmReceipt(ctx context.Context, e Entry) (string, error) {
 		Hash   string `json:"transactionHash"`
 		Block  string `json:"blockNumber"`
 		Status string
-		Logs   []chainLog
+		Logs   []struct {
+			chainLog
+			TransactionHash, LogIndex string
+			Removed                   bool
+		}
 	}
 	if err := c.rpcCall(ctx, "eth_getTransactionReceipt", []any{e.Hash}, &r); err != nil {
 		return "", err
@@ -234,6 +238,9 @@ func (c node) evmReceipt(ctx context.Context, e Entry) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if b == 0 {
+		return "unverified", nil
+	}
 	var final struct{ Number string }
 	if err = c.rpcCall(ctx, "eth_getBlockByNumber", []any{"finalized", false}, &final); err != nil {
 		return "", err
@@ -247,9 +254,34 @@ func (c node) evmReceipt(ctx context.Context, e Entry) (string, error) {
 	}
 	switch r.Status {
 	case "0x0":
+		// A rollback cannot also emit durable logs. A contradictory result
+		// must never make this payment eligible for a new signature.
+		if len(r.Logs) != 0 {
+			return "unverified", nil
+		}
 		return "failed", nil
 	case "0x1":
-		return c.paid(e, r.Logs), nil
+		logs := make([]chainLog, len(r.Logs))
+		var previous uint64
+		for i, l := range r.Logs {
+			if l.Removed || (l.TransactionHash != "" && !strings.EqualFold(l.TransactionHash, e.Hash)) {
+				return "unverified", nil
+			}
+			// Some older single-transfer endpoints omit the event metadata.
+			// Batch receipts always require ordered events from this transaction.
+			if e.Distribution != nil || e.TaskID != "" {
+				index, err := hexutil.DecodeUint64(l.LogIndex)
+				if err != nil || i > 0 && index <= previous || l.TransactionHash == "" {
+					return "unverified", nil
+				}
+				previous = index
+			}
+			logs[i] = l.chainLog
+		}
+		if e.Distribution != nil {
+			return c.distributionPaid(e, logs), nil
+		}
+		return c.paid(e, logs), nil
 	}
-	return "", errors.New("节点返回了未知的执行状态")
+	return "unverified", nil
 }

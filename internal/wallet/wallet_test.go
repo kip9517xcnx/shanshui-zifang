@@ -257,7 +257,10 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 	funded := true
 	var badAccount bool
 	rental := rentalFixture{balance: 500000000, energyLimit: 40000}
+	ledger := &tronTestLedger{rental: &rental, energyUsed: 65_000}
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ledger.mu.Lock()
+		defer ledger.mu.Unlock()
 		var in map[string]any
 		json.NewDecoder(r.Body).Decode(&in)
 		var out any
@@ -281,6 +284,7 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 			}
 			out = map[string]any{"chainParameter": params}
 		case "/wallet/getaccountresource":
+			ledger.resourceReads++
 			out = map[string]int64{"freeNetLimit": 600, "freeNetUsed": 600, "NetLimit": 20, "NetUsed": 25, "EnergyLimit": rental.energyLimit, "EnergyUsed": 1000}
 		case "/wallet/triggerconstantcontract":
 			if in["function_selector"] == "balanceOf(address)" {
@@ -294,7 +298,7 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 				return
 			}
 			log := chainLog{Address: token[2:], Topics: []string{transferTopic, strings.Repeat("0", 24) + from[2:], args[:64]}, Data: args[64:]}
-			reply := map[string]any{"result": map[string]bool{"result": true}, "constant_result": []string{strings.Repeat("0", 64)}, "energy_used": 65000, "logs": []chainLog{log}}
+			reply := map[string]any{"result": map[string]bool{"result": true}, "constant_result": []string{strings.Repeat("0", 64)}, "energy_used": ledger.energyUsed, "logs": []chainLog{log}}
 			if alterTransfer != nil {
 				alterTransfer(reply)
 			}
@@ -310,6 +314,7 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 			hash = hex.EncodeToString(h[:])
 			transactions[hash] = wire
 			rental.attempts = append(rental.attempts, wire)
+			ledger.resourceReads = 0
 			if rental.dropReply {
 				http.Error(w, "lost response", 503)
 				return
@@ -317,6 +322,7 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 			out = map[string]any{"result": true, "txid": hash}
 		case "/walletsolidity/gettransactioninfobyid":
 			hash := in["value"].(string)
+			ledger.receipts = append(ledger.receipts, hash)
 			wire := transactions[hash]
 			if rental.holdReceipt || wire == nil {
 				emit(w, struct{}{})
@@ -326,10 +332,23 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 			proto.Unmarshal(wire, &tx)
 			var tr core.TriggerSmartContract
 			var logs []chainLog
+			fee := 125_000
 			if tx.RawData.Contract[0].Parameter.UnmarshalTo(&tr) == nil {
+				fee = 230_000
 				logs = []chainLog{{Address: hex.EncodeToString(tr.ContractAddress[1:]), Topics: []string{transferTopic, fmt.Sprintf("%064x", tr.OwnerAddress[1:]), hex.EncodeToString(tr.Data[4:36])}, Data: hex.EncodeToString(tr.Data[36:])}}
 			}
-			out = map[string]any{"id": hash, "blockNumber": 149, "receipt": map[string]string{"result": "SUCCESS"}, "log": logs}
+			receipt := map[string]any{"result": "SUCCESS"}
+			info := map[string]any{"id": hash, "blockNumber": 149, "receipt": receipt, "log": logs}
+			switch {
+			case !ledger.freeResources:
+				info["fee"], receipt["net_fee"] = fee, fee
+			case len(logs) == 0:
+				info["fee"] = 0
+			default:
+				receipt["net_usage"] = 345
+				receipt["energy_usage"], receipt["energy_usage_total"] = ledger.energyUsed, ledger.energyUsed
+			}
+			out = info
 		default:
 			if !strings.HasPrefix(r.URL.Path, "/v1/accounts/") {
 				t.Errorf("unexpected TRON path %s", r.URL.Path)
@@ -412,6 +431,52 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 			t.Fatalf("another token's false return was not rejected: %v", err)
 		}
 	})
+	t.Run("batch simulation before and after rent", func(t *testing.T) {
+		defer func() { alterTransfer = nil }()
+		attempts := len(rental.attempts)
+		task := BatchTask{ID: "simulation", Network: n.ID, From: s.vault.addresses.TRON, Mode: "rent", State: "running",
+			FeeLimit: "50", FeeUsed: "0", FeePaid: "0", RentalAddress: tierTestAddress(4), RentalAmount: "2",
+			Rows: []BatchRow{{State: "confirmed"}, {BatchItem: BatchItem{To: to, Amount: "1.25"}, State: "waiting"}}}
+		c := node{n, s.client}
+		alterTransfer = func(reply map[string]any) {
+			reply["result"] = map[string]any{"result": false, "code": "SERVER_BUSY"}
+		}
+		_, err := c.estimateBatch(t.Context(), task)
+		if err == nil || !strings.Contains(err.Error(), "第 2 笔 · 本次租金尚未支付 · 代币转账模拟失败") || !interruptedNodeRequest(err) {
+			t.Fatalf("estimate lost row or phase: %v", err)
+		}
+		r := &batchRun{node: c}
+		for _, expected := range []time.Duration{3 * time.Second, 6 * time.Second, -1} {
+			plan, err := c.batchPlan(t.Context(), task, []int{1}, false)
+			if err == nil || plan != nil {
+				t.Fatal("busy response accepted")
+			}
+			if delay, cause := r.retrySimulation(err); delay != expected || (cause != nil) != (expected < 0) {
+				t.Fatalf("unexpected pre-rent retry: %s, %v", delay, cause)
+			}
+		}
+		alterTransfer = nil
+		plan, err := c.batchPlan(t.Context(), task, []int{1}, false)
+		if err != nil || plan.kind != "rental" {
+			t.Fatalf("fresh rental preflight: %v", err)
+		}
+		row := &task.Rows[1]
+		row.State, row.RentalHash, row.RentalPaidAt = "energy", "paid-rent", nowMS()
+		alterTransfer = func(reply map[string]any) {
+			reply["transaction"] = map[string]any{"ret": []map[string]string{{"contractRet": "REVERT"}}}
+		}
+		_, err = c.estimateBatch(t.Context(), task)
+		if err == nil || !strings.Contains(err.Error(), "第 2 笔 · 租金已付，保留原租单") || !strings.Contains(err.Error(), "REVERT") {
+			t.Fatalf("paid lease lost its failure reason: %v", err)
+		}
+		if delay, cause := r.retryRead(row.RentalPaidAt, err); delay >= 0 || cause == nil {
+			t.Fatal("revert retried")
+		}
+		alterTransfer = nil
+		if plan, err := c.batchPlan(t.Context(), task, []int{1}, false); err != nil || plan != nil || row.RentalHash != "paid-rent" || len(rental.attempts) != attempts {
+			t.Fatalf("simulation disturbed the original rental: %v", err)
+		}
+	})
 	t.Run("rental", func(t *testing.T) { testRentalPayments(t, s, n, to, &rental) })
 	funded = false
 	rejects(t, s, Command{Action: "quote", Network: n.ID, Asset: "native", To: to, Amount: "1"})
@@ -420,6 +485,14 @@ func TestTRONTransfersAndReceipt(t *testing.T) {
 	if _, err := c.account(context.Background(), to); err == nil {
 		t.Fatal("node error mistaken for inactive wallet")
 	}
+	s.Close()
+	ledger.mu.Lock()
+	badAccount, funded = false, true
+	ledger.mu.Unlock()
+	t.Run("paired PIN", func(t *testing.T) { ledger.testPaired(t, bridge(m), n, to, false) })
+	t.Run("paired quick", func(t *testing.T) { ledger.testPaired(t, bridge(m), n, to, true) })
+	t.Run("batch rental recovery", func(t *testing.T) { ledger.testBatchRecovery(t, bridge(m), n, to) })
+	t.Run("batch legacy fee recovery", func(t *testing.T) { ledger.testLegacyBatchFees(t, bridge(m), n, to) })
 }
 
 func TestConfirmedTokenRequiresMatchingLog(t *testing.T) {

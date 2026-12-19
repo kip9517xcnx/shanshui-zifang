@@ -27,6 +27,20 @@ func routedClient(d chain.Dialer) (*http.Client, error) {
 
 var errServiceOverloaded = errors.New("服务繁忙，请稍后刷新（HTTP 529）")
 
+// A transport interruption can leave a broadcast's outcome unknown. Keep it
+// distinct from a rejected transaction, wrong chain or mismatched receipt.
+type nodeTransportError struct {
+	error
+	throttled bool
+}
+
+func (e nodeTransportError) Unwrap() error { return e.error }
+
+func interruptedNodeRequest(err error) bool {
+	var interrupted nodeTransportError
+	return errors.As(err, &interrupted) && !errors.Is(err, context.Canceled)
+}
+
 type node struct {
 	Network
 	http *http.Client
@@ -56,23 +70,31 @@ func (c node) read(ctx context.Context, method, url string, body any, decode fun
 	c.authorizeAPI(req)
 	res, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("通过链路访问 %s 失败：%w", req.URL.Hostname(), errors.Unwrap(err))
+		return nodeTransportError{error: fmt.Errorf("通过链路访问 %s 失败：%w", req.URL.Hostname(), errors.Unwrap(err))}
 	}
 	defer res.Body.Close()
 	if res.StatusCode == 529 {
-		return fmt.Errorf("%s %w", req.URL.Hostname(), errServiceOverloaded)
+		return nodeTransportError{error: fmt.Errorf("%s %w", req.URL.Hostname(), errServiceOverloaded), throttled: true}
 	}
 	if res.StatusCode == http.StatusTooManyRequests {
-		return fmt.Errorf("%s 服务繁忙，请稍后刷新（HTTP %d）", req.URL.Hostname(), res.StatusCode)
+		return nodeTransportError{error: fmt.Errorf("%s 服务繁忙，请稍后刷新（HTTP %d）", req.URL.Hostname(), res.StatusCode), throttled: true}
 	}
 	if (res.StatusCode == http.StatusForbidden || res.StatusCode == http.StatusUnauthorized) && (c.api.provider != "" || len(apiPresets(c.Network)) != 0) {
 		return archiveReadError(res.StatusCode, fmt.Errorf("%s 拒绝访问（HTTP %d），请在钱包网络菜单的「API 节点」检查授权或更换服务", req.URL.Hostname(), res.StatusCode))
 	}
 	if res.StatusCode/100 != 2 {
-		return archiveReadError(res.StatusCode, fmt.Errorf("%s 返回 HTTP %d", req.URL.Hostname(), res.StatusCode))
+		err := archiveReadError(res.StatusCode, fmt.Errorf("%s 返回 HTTP %d", req.URL.Hostname(), res.StatusCode))
+		if res.StatusCode == http.StatusRequestTimeout || res.StatusCode/100 == 5 {
+			return nodeTransportError{error: err}
+		}
+		return err
 	}
 	if err = decode(io.LimitReader(res.Body, 4<<20)); err != nil {
-		return errors.New("节点返回了无效数据")
+		invalid := errors.New("节点返回了无效数据")
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, context.DeadlineExceeded) {
+			return nodeTransportError{error: invalid}
+		}
+		return invalid
 	}
 	return nil
 }

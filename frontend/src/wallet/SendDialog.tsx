@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { DetailRows } from '../components/DesktopWorkspace'
 import { useNotice } from '../components/Toast'
+import { ContactPicker } from './ContactPicker'
 import { PINField } from './PaymentPIN'
+import { QuickPaymentOption, useQuickPayment } from './QuickPayment'
+import { QuickSettingsDialog } from './QuickSettings'
 import {
   BusyLabel,
   PaymentPanel,
@@ -40,6 +43,8 @@ type Props = {
 
 export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, request, onClose, onSent }: Props) {
   const notify = useNotice()
+  const [picking, setPicking] = useState(false)
+  const [settings, setSettings] = useState(false)
   const [to, setTo] = useState('')
   const [amount, setAmount] = useState('')
   const [pin, setPIN] = useState('')
@@ -60,19 +65,30 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
   const energy = quote?.Tron
   const shortage = energy ? Math.max(0, energy.Energy - energy.Resources.Energy) : 0
   const canSign = !(energy?.ShortTRX || (shortage > 0 && (wallet.Rental?.Auto || rentalHash)))
+  const needsRequote = expired || (!!rentalHash && !canSign)
   const connected = wallet.RouteState === 'ready'
   const balance = wallet.Snapshot.Balances?.[assetKey(asset)]
   const sending = pending === 'send'
+  const quickStatus = useQuickPayment(wallet.Quick, quote)
+  const quick = quickStatus.allowed && !rentalHash
+  const supportsQuick = wallet.Quick?.Supported && !!asset.Contract && asset.Contract === network.Assets?.[1]?.Contract &&
+    asset.Symbol === 'USDT' && !rentalHash && !wallet.WaitingRental
+  const openQuick = supportsQuick ? () => {
+    setPIN('')
+    setSettings(true)
+  } : undefined
   const reading = pending === 'estimate' || pending === 'after-rental'
 
   function edit() {
+    void request('cancel').catch(() => {})
     setRenting(false)
     setRentalHash('')
     setQuote(null)
     setPIN('')
   }
-  async function estimate(usingRental = rentalHash) {
+  async function estimate({ completedRental = '', rentIfNeeded = false } = {}) {
     if (inFlight.current || !connected) return
+    const usingRental = completedRental || rentalHash
     setPIN('')
     inFlight.current = true
     setPending(usingRental ? 'after-rental' : 'estimate')
@@ -86,8 +102,15 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
       })
       if (!mounted.current) return
       setQuote(next)
+      // Only the initial receipt callback may finish the paired payment automatically.
+      if (next.Authorized && completedRental) {
+        setPending('send')
+        const v = await request<TransferView>('send', { Network: network.ID, QuoteID: next.ID, UsePaired: true })
+        if (mounted.current) onSent(v)
+        return
+      }
       const needsEnergy = next.Tron && next.Tron.Energy > next.Tron.Resources.Energy
-      if (needsEnergy && !usingRental && wallet.Rental?.Auto) {
+      if (needsEnergy && !usingRental && (rentIfNeeded || wallet.Rental?.Auto)) {
         setRenting(true)
       } else if (usingRental && !needsEnergy) {
         notify('可用能量已足够，已重新估算本笔转账费用', 'success')
@@ -104,7 +127,7 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
   }
   async function submit() {
     if (inFlight.current || !connected) return
-    if (!quote || Date.now() >= quote.Expires) {
+    if (!quote || needsRequote || Date.now() >= quote.Expires) {
       await estimate()
       return
     }
@@ -112,7 +135,7 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
     inFlight.current = true
     setPending('send')
     try {
-      const v = await request<TransferView>('send', { Network: network.ID, QuoteID: quote.ID, PIN: pin })
+      const v = await request<TransferView>('send', { Network: network.ID, QuoteID: quote.ID, UseQuick: quick, PIN: quick ? '' : pin })
       if (mounted.current) onSent(v)
     } catch (err) {
       if (mounted.current) notify(errorText(err), 'error')
@@ -125,7 +148,37 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
     }
   }
 
-  const mayRent = !expired && shortage > 0 && !!(wallet.Rental || wallet.WaitingRental)
+  if (settings) {
+    return <QuickSettingsDialog wallet={wallet} request={request} transferTo={quote?.To || to.trim()} forRental={renting}
+      onClose={() => setSettings(false)} onUpdate={next => {
+        onUpdate(next)
+        // A session change invalidates both quotes. Return to review without sending.
+        if (quote) {
+          setRenting(false)
+          setQuote(null)
+          void estimate({ rentIfNeeded: renting })
+        }
+      }} />
+  }
+  const contacts = wallet.Quick?.Contacts ?? []
+  if (picking) {
+    const back = () => setPicking(false)
+    return (
+      <PaymentWindow title="选择收款人" locked={false} onClose={back}>
+        <ContactPicker
+          contacts={contacts}
+          current={to}
+          onBack={back}
+          onChoose={address => {
+            setTo(address)
+            back()
+          }}
+        />
+      </PaymentWindow>
+    )
+  }
+
+  const mayRent = !rentalHash && !expired && shortage > 0 && !!(wallet.Rental || wallet.WaitingRental)
   const readLabel = pending === 'after-rental' ? '正在按当前能量重新估算转账费用' : '正在通过钱包链路估算手续费'
   const feeHint = energy?.ShortTRX
     ? '当前 TRX 余额不足以覆盖预计网络费。'
@@ -146,13 +199,18 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
           transferAmount={`${quote?.Amount || amount} ${asset.Symbol}`}
           onUpdate={onUpdate}
           onRecord={onRentalRecord}
+          onQuick={openQuick}
           locked={rentLocked}
           setLocked={setRentLocked}
           onClose={edit}
+          onRefreshTransfer={() => {
+            setRenting(false)
+            void estimate({ rentIfNeeded: true })
+          }}
           onReady={(hash) => {
             setRenting(false)
             setRentalHash(hash)
-            void estimate(hash)
+            void estimate({ completedRental: hash })
           }}
         />
       ) : (
@@ -188,13 +246,13 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
                   className="btn btn-primary"
                   type="submit"
                   form="wallet-send-form"
-                  disabled={!!pending || !connected || (!!quote && !expired && !canSign)}
+                  disabled={!!pending || !connected || (!!quote && !needsRequote && !canSign)}
                 >
                   {sending ? (
                     <BusyLabel>正在提交转账</BusyLabel>
                   ) : reading ? (
                     <BusyLabel>正在估算</BusyLabel>
-                  ) : expired ? (
+                  ) : needsRequote ? (
                     '重新估算'
                   ) : quote ? (
                     '确认转账'
@@ -245,6 +303,9 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
                       />
                     ),
                   },
+                  ...(rentalHash && quote.FeeCeiling
+                    ? [{ label: '代币交易费用上限', value: quote.FeeCeiling + ' TRX' }]
+                    : []),
                   ...(energy && energy.Energy > 0
                     ? [
                         {
@@ -257,9 +318,23 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
               />
             ) : (
               <>
-                <label>
-                  收款地址
+                <div className="wallet-field">
+                  <div className="quick-recipient-head">
+                    <label htmlFor="wallet-send-to">收款地址</label>
+                    {!!contacts.length && (
+                      <button
+                        className="btn btn-secondary btn-small"
+                        type="button"
+                        aria-label="从地址簿选择收款地址"
+                        disabled={reading}
+                        onClick={() => setPicking(true)}
+                      >
+                        从地址簿选择
+                      </button>
+                    )}
+                  </div>
                   <input
+                    id="wallet-send-to"
                     autoFocus
                     required
                     readOnly={reading}
@@ -268,7 +343,7 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
                   />
-                </label>
+                </div>
                 <label>
                   金额
                   <span className="wallet-amount">
@@ -284,6 +359,9 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
                   </span>
                 </label>
               </>
+            )}
+            {!quote && openQuick && !reading && (
+              <QuickPaymentOption quick={wallet.Quick} status={quickStatus} onOpen={openQuick} />
             )}
             {(quote || asset.Contract) && (
               <details className="payment-fold">
@@ -310,7 +388,8 @@ export function SendDialog({ wallet, onUpdate, onRentalRecord, network, asset, r
                 <>
                   {shortage > 0 && <PaymentStatus warning text={`还差 ${units(shortage)} 能量`} detail={feeHint} />}
                   {shortage === 0 && energy?.ShortTRX && <PaymentStatus warning text={feeHint} />}
-                  {canSign && <PINField autoFocus value={pin} onChange={setPIN} />}
+                  {canSign && <QuickPaymentOption quick={wallet.Quick} status={quickStatus} review onOpen={openQuick} />}
+                  {canSign && !quick && <PINField autoFocus value={pin} onChange={setPIN} />}
                 </>
               )
             )}

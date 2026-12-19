@@ -1,3 +1,24 @@
+.wallet-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--text-muted) var(--bg-seg);
+}
+/* In WebView2 an explicit track keeps the thumb visible between scroll gestures. */
+@supports selector(::-webkit-scrollbar) {
+  .wallet-scroll { scrollbar-color: auto; }
+  .wallet-scroll::-webkit-scrollbar { width: 13px; height: 13px; }
+  .wallet-scroll::-webkit-scrollbar-track { background: var(--bg-seg); }
+  .wallet-scroll::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 3px solid var(--bg-seg);
+    border-radius: 8px;
+    background: var(--text-muted);
+  }
+  .wallet-scroll::-webkit-scrollbar-thumb:hover { background: var(--text); }
+}
+
 .wallet-form {
   display: grid;
   gap: 14px;
@@ -57,17 +78,22 @@
 .wallet-rental-actions { display: flex; gap: 5px; }
 .wallet-form label.wallet-rent-auto { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .wallet-form .wallet-rent-auto input { width: 15px; height: 15px; min-height: 0; padding: 0; margin: 0; }
-.wallet-history-view .desktop-list-pane {
+.wallet-page .has-details > .desktop-list-pane {
   overflow: hidden;
   scrollbar-gutter: auto;
 }
-.wallet-history-view .desktop-list-content {
+.wallet-page .has-details .desktop-list-content {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-.wallet-history-view :is(.wallet-selectors, .wallet-list-bar) { flex: none; }
-.wallet-history-scroll { flex: 1; }
+.wallet-page :is(.wallet-selectors, .wallet-list-bar) { flex: none; }
+.wallet-page :is(.wallet-assets-scroll, .wallet-history-scroll) {
+  flex: 1;
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
 .wallet-history-filters,
 .wallet-history-tools,
 .wallet-history-error,
@@ -76,8 +102,7 @@
   align-items: center;
   gap: 8px;
 }
-.wallet-history-view .wallet-list-bar { gap: 10px; }
-.wallet-history-view .wallet-tabs { flex: none; }
+.wallet-list-bar .wallet-tabs { flex: none; }
 .wallet-history-filters,
 .wallet-history-tools { min-width: 0; }
 .wallet-history-filters { flex: 1; justify-content: flex-end; }
@@ -91,9 +116,11 @@
   border-radius: 5px;
 }
 .wallet-history-tools .desktop-select { flex: none; }
+.wallet-history-tools { flex: 0 1 318px; }
+.wallet-history-tools .desktop-search { min-width: 0; }
 .wallet-history-tools .wallet-history-search { width: 224px; min-width: 125px; height: 29px; }
 .wallet-history-search > svg { flex: none; }
-.wallet-history-search input { font-size: 12px; }
+.wallet-history-search input { min-width: 0; font-size: 12px; }
 .wallet-history-search input::-webkit-search-cancel-button { display: none; }
 .wallet-history-search button {
   display: inline-grid;
@@ -127,7 +154,7 @@
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
-.wallet-history-view .desktop-list-content { container-type: inline-size; }
+
 @container (max-width: 620px) {
   .wallet-history-scroll th:first-child { width: 29%; }
   .wallet-history-scroll th:last-child { width: 18%; }
@@ -136,9 +163,11 @@
   .wallet-history-scroll .wallet-peer { font-size: 11px; }
 }
 @container (max-width: 488px) {
-  .wallet-history-view .wallet-list-bar { flex-wrap: wrap; gap: 6px; padding: 0 10px 8px; }
-  .wallet-history-view .wallet-tabs { height: 32px; }
-  .wallet-history-filters { flex-basis: 100%; justify-content: space-between; }
+  .wallet-page .wallet-list-bar { gap: 8px; padding-inline: 10px; }
+  .wallet-page .wallet-tabs { gap: 12px; }
+  .wallet-history-filters, .wallet-history-tools { gap: 5px; }
+  .wallet-history-filters .desktop-select { width: 76px; }
+  .wallet-history-tools .wallet-history-search { min-width: 0; flex: 1; }
   .wallet-history-scroll th:first-child { width: 38%; }
   .wallet-history-scroll th:last-child { width: 23%; }
   .wallet-history-scroll :is(th, td):nth-child(3) { display: none; }
@@ -271,6 +300,8 @@
   font: inherit;
   font-size: 13px;
 }
+.wallet-list-bar .wallet-tabs button { font-weight: 600; white-space: nowrap; }
+.wallet-tabs button:not(.is-active):hover { color: var(--text); }
 .wallet-tabs button.is-active {
   color: var(--text);
   font-weight: 650;
@@ -401,6 +432,7 @@
 }
 .wallet-page .desktop-detail-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
 }
@@ -655,6 +687,13 @@
   font-size: 12px;
 }
 
+.wallet-security-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-inline-start: auto;
+}
 .wallet-pay-actions {
   display: inline-flex;
   align-items: center;
@@ -676,6 +715,32 @@
   background: var(--bg-content);
   border: 1px solid var(--border-strong);
 }
+.wallet-pay-actions .wallet-tasks-action {
+  position: relative;
+  min-inline-size: 91px;
+}
+.wallet-tasks-action[data-occupied='true']::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.wallet-page .wallet-address-busy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  color: var(--text-sub);
+  background: var(--bg-card);
+  border-block-end: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.wallet-address-busy button { flex: none; }
 .wallet-pin {
   letter-spacing: 0.32em;
   font-variant-numeric: tabular-nums;

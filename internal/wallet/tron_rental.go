@@ -3,9 +3,11 @@ package wallet
 import (
 	"context"
 	"errors"
+	"slices"
 )
 
 type RentalPreset struct {
+	Tiers           []RentalTier `json:",omitempty"`
 	Address, Amount string
 	Auto            bool
 }
@@ -23,6 +25,52 @@ func (s *Session) rentalPreset() *RentalPreset {
 	}
 	return nil
 }
+
+func (t *BatchTask) matchesRentalPreset(p *RentalPreset) bool {
+	return p != nil && slices.Equal(p.Tiers, t.Tiers) &&
+		(len(t.Tiers) > 0 || p.Address == t.RentalAddress && p.Amount == t.RentalAmount)
+}
+
+// A prior version allowed changing the preset after paying rent. Restore
+// just the reviewed terms required to resume that lease without paying again.
+func (s *Session) batchRentalRestore(t *BatchTask) *RentalPreset {
+	if t.AccountIndex != s.vault.data.Active || t.Mode != "rent" || t.PendingHash != "" || s.hasBatch(t.AccountIndex, t.Network) {
+		return nil
+	}
+	// On reopen an orphaned running or queued grant is presented as paused.
+	if (t.State != "paused" && t.State != "running" && t.State != "queued") || !t.hasPaidLease() {
+		return nil
+	}
+	current := s.rentalPreset()
+	if t.matchesRentalPreset(current) {
+		return nil
+	}
+	var p RentalPreset
+	if current != nil {
+		p = *current
+	}
+	p.Tiers = slices.Clone(t.Tiers)
+	if len(t.Tiers) == 0 {
+		p.Address, p.Amount = t.RentalAddress, t.RentalAmount
+	} else if current == nil {
+		// Tiered tasks store a maximum price in RentalAmount. Keep the
+		// current fixed preset or use one whole reviewed tier if cleared.
+		p.Address, p.Amount = t.Tiers[0].Address, t.Tiers[0].Amount
+	}
+	if p.Address == "" || p.Amount == "" {
+		return nil
+	}
+	return &p
+}
+
+func (s *Session) canRestoreBatchRental(t *BatchTask, q Command) bool {
+	if q.Action != "set-rental" {
+		return false
+	}
+	p := s.batchRentalRestore(t)
+	return p != nil && q.To == p.Address && q.Amount == p.Amount && q.Auto == p.Auto && slices.Equal(q.Tiers, p.Tiers)
+}
+
 func (s *Session) waitingRental() int {
 	d := s.vault.data
 	for i := len(d.Payments) - 1; i >= 0; i-- {
@@ -50,7 +98,11 @@ func (s *Session) setRental(q Command) (View, error) {
 		if !sun.IsInt64() {
 			return View{}, errors.New("租金超出 TRX 金额范围")
 		}
-		preset = RentalPreset{Address: addr, Amount: display(sun, 6), Auto: q.Auto}
+		tiers, err := normalizeRentalTiers(q.Tiers, s.vault.addresses.TRON)
+		if err != nil {
+			return View{}, err
+		}
+		preset = RentalPreset{Address: addr, Amount: display(sun, 6), Auto: q.Auto, Tiers: tiers}
 	}
 	if err := s.vault.change(func(d *accountState) {
 		k := d.cacheKey(q.Network)
@@ -69,7 +121,15 @@ func (s *Session) setRental(q Command) (View, error) {
 	return s.view()
 }
 func (s *Session) quoteRental(ctx context.Context, c node, q Command) (Quote, error) {
+	original := s.draft
+	if original != nil && original.linked != nil {
+		original = original.linked
+	}
 	s.draft = nil
+	if q.QuoteID != "" && (original == nil || original.ID != q.QuoteID || s.draftEpoch != q.epoch || original.Expires <= nowMS() ||
+		original.Network != c.ID || original.Asset != tronUSDT.key() || original.Tron == nil || original.Tron.Energy != q.Energy || original.rentalHash != "") {
+		return Quote{}, errors.New("原转账已变化，请返回重新估算")
+	}
 	p := s.rentalPreset()
 	if p == nil {
 		return Quote{}, errors.New("请先设置租金收款地址和每次金额")
@@ -80,8 +140,13 @@ func (s *Session) quoteRental(ctx context.Context, c node, q Command) (Quote, er
 	if q.Energy < 0 {
 		return Quote{}, errors.New("所需能量无效")
 	}
-	quote, err := s.prepare(ctx, c, Command{Asset: "native", To: p.Address, Amount: p.Amount})
+	quote, err := s.prepare(ctx, c, Command{epoch: q.epoch, Asset: "native", To: p.Address, Amount: p.Amount})
 	if err != nil {
+		// A transient node error must not strand the retry button. Keep only
+		// the original token quote, never a previously prepared rent payment.
+		if q.QuoteID != "" && original.Expires > nowMS() && q.epoch == paymentEpoch.Load() {
+			s.draft = original
+		}
 		return Quote{}, err
 	}
 	res := quote.Tron.Resources
@@ -90,7 +155,16 @@ func (s *Session) quoteRental(ctx context.Context, c node, q Command) (Quote, er
 		return Quote{}, errors.New("当前能量已足够，请返回转账重新估算")
 	}
 	s.draft.rental = &rentalWait{Required: q.Energy}
-	return quote, nil
+	if q.QuoteID != "" {
+		s.draft.Expires = min(s.draft.Expires, original.Expires)
+		// Refresh the original decision without mutating earlier quote responses.
+		linked := *original
+		s.quickQuote(&linked)
+		s.draft.linked = &linked
+		s.draft.LinkedTransfer = &linked.Quote
+	}
+	s.quickQuote(s.draft)
+	return s.draft.Quote, nil
 }
 func (s *Session) checkRentalBeforeSigning(ctx context.Context, c node, d *draft) error {
 	if d.Tron.ShortTRX {
@@ -133,8 +207,11 @@ func (p *Entry) settleRental(res *TronResources, delegated int64) {
 		if p.Rental.TransferSubmitted || (res != nil && res.At >= p.At && delegated > p.Rental.DelegatedBefore && res.Energy >= max(1, p.Rental.Required)) {
 			p.Rental = nil
 		}
-	case "failed", "expired", "replaced", "unverified":
+	case "failed", "expired", "replaced":
 		p.Rental = nil
+	case "unverified":
+		// Keep the original order until checkRental resolves the conflicting receipt.
+		return
 	}
 }
 func (s *Session) checkRental(ctx context.Context, c node, hash string) (View, error) {
@@ -151,7 +228,7 @@ func (s *Session) checkRental(ctx context.Context, c node, hash string) (View, e
 		return View{}, err
 	}
 	if p.State != "confirmed" {
-		state, err := c.receipt(ctx, p)
+		state, err := c.receipt(ctx, &p)
 		if err != nil {
 			return View{}, err
 		}
@@ -194,6 +271,7 @@ func (s *Session) checkRental(ctx context.Context, c node, hash string) (View, e
 	return s.view()
 }
 func (s *Session) finishRental(hash string) (View, error) {
+	s.clearPaired()
 	i := s.waitingRental()
 	if i < 0 {
 		return s.view()
